@@ -311,7 +311,7 @@
 .ficha-doc .marco-img:focus-visible{outline:2px solid var(--acento-texto);outline-offset:3px}
 body.galeria-abierta{overflow:hidden}
 .go{--pv-ease:cubic-bezier(.77,0,.175,1);--pv-dur:600ms;position:fixed;inset:0;z-index:150;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
-  background-color:var(--crema);background-image:url(../marca/papel.jpg);background-size:500px 500px;background-blend-mode:multiply;opacity:0;transition:opacity .3s ease}
+  background-color:var(--crema);background-image:url(../marca/papel.webp);background-size:500px 500px;background-blend-mode:multiply;opacity:0;transition:opacity .3s ease}
 .go.visible{opacity:1}
 .go-cab{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:22px var(--gutter) 6px}
 .go-titulo,.go-cuenta{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--texto-suave)}
@@ -434,3 +434,43 @@ body.galeria-abierta{overflow:hidden}
   .pv-flecha{bottom:calc(var(--mg) / 2 + 14px)}
   .pv-flecha svg{width:14px;height:32px}
 }
+
+/* «Regresar» (2026-12-01): esquina superior izquierda de la ficha, misma letra que «Filtrar» (mono 10 px, 700, .14em) */
+.ficha-regresar{position:absolute;top:14px;left:var(--margen-borde,20px);z-index:8;display:inline-flex;align-items:center;gap:8px;padding:6px 0;
+  font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;line-height:1;color:#000;text-decoration:none}
+.ficha-regresar svg{fill:none;stroke:currentColor;stroke-width:1.2;transition:transform .3s var(--salida,cubic-bezier(.16,1,.3,1))}
+.ficha-regresar:hover{color:var(--naranja,#F74F14)}
+.ficha-regresar:hover svg{transform:translateX(-3px)}
+.ficha-regresar:focus-visible{outline:2px solid #000;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){ .ficha-regresar svg{transition:none} }
+
+/* Vecinas que asoman + puntos (2026-12-01): en escritorio la imagen siguiente se ve nítida en una franja del borde derecho (--pk)
+   y la anterior en el izquierdo; ficha.js calcula --px de cada vecina con su ancho real. Sustituye a los chevrones .pv-ant/.pv-sig. */
+.pv-ant,.pv-sig{display:none!important}
+@media (min-width:900px){
+  .pv.asoma .pv-slide{transform:translate(calc(var(--px,0px) + var(--dx,0px)),0);filter:none}
+  .pv.asoma .pv-slide[data-d="1"],.pv.asoma .pv-slide[data-d="-1"]{--o:1}
+  .pv.asoma .pv-slide[data-d="2"],.pv.asoma .pv-slide[data-d="-2"]{--o:0}
+  .pv.asoma .pv-slide[data-i="0"]{padding-right:calc(var(--pk) + var(--pg))}
+  .pv.asoma .pv-slide[data-i="0"] img{max-width:calc(100vw - var(--cw) - var(--mg) - 40px - var(--pk) - var(--pg))}
+  .pv.asoma .pv-slide:not([data-i="0"]) img{max-width:calc(100vw - 2 * (var(--pk) + var(--pg)))}
+  .pv.asoma .pv-zona{width:calc(var(--pk) + var(--pg) + 4vw)}
+}
+.pv-puntos{display:flex;align-items:center;justify-content:center;gap:2px;padding:10px var(--gutter) 0}
+.pv-punto{appearance:none;border:0;background:none;padding:6px 4px;margin:0;cursor:pointer;line-height:0}
+.pv-punto::before{content:"";display:block;width:6px;height:6px;border-radius:50%;background:rgb(0 0 0 / .2);transition:background-color .25s ease,transform .3s var(--pv-ease)}
+.pv-punto:hover::before{background:rgb(0 0 0 / .55)}
+.pv-punto.activo::before{background:#000}
+.pv-punto.chico::before{transform:scale(.6)}
+.pv-punto[hidden]{display:none}
+.pv-punto:focus-visible{outline:2px solid #000;outline-offset:1px}
+@media (min-width:900px){
+  .pv-puntos{position:absolute;z-index:7;padding:0;right:calc(var(--pk,var(--mg)) + var(--pg,0px) - 4px);bottom:calc(var(--mg) / 2 - 8px);height:16px}
+}
+@media (max-width:899px){ .pv{grid-template-rows:auto auto auto} }
+@media (prefers-reduced-motion:reduce){ .pv-punto::before{transition:none} }
+/* par de verticales en un slide (ficha.js emparejarVerticales, sólo escritorio): una junto a otra, centradas, a la misma altura */
+.pv-slide.pv-par{grid-auto-flow:column;justify-content:center;column-gap:var(--pg,16px)}
+.pv-slide.pv-par img{max-width:none!important}
+.pv-slide.pv-par img{height:var(--par-h,auto)!important}
+.pv-slide.pv-par:not([style*="--par-h"]) img{height:calc(max(calc(100svh - var(--header-alto, 80px)),520px) - var(--mg))!important}

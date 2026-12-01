@@ -15,10 +15,16 @@
   var TILE = ESTRECHO ? 262 : 340, HUECO_MAX = 1.25, HUECO_MIN = 0.75, COLS_MAX = 7;
   var STEP = ESTRECHO ? 320 : 400;   // paso fijo entre celdas: ya no hay zoom
   var ZINICIO = 1;                               // tamaño fijo: el que tenía el campo al 100 %
-  var modoObjeto = true; try { if (localStorage.getItem('vtb_modo') === 'fotos') { modoObjeto = false; } } catch (e) {}   // el navegador recuerda la última elección del visitante
-  //                        // true: las celdas con objeto sin fondo lo muestran; false: siempre la foto principal
+  // true: las celdas muestran el emblema (inicio); false: la foto principal (Proyectos · Galería). Lo decide la página, no el visitante.
+  var modoObjeto = true;
   if (window.VTB) { VTB.modoObjetoActivo = function () { return modoObjeto; }; }   // el router lo consulta para decidir el origen del vuelo de vuelta
-  var filtroGuardado = { tip: [], pais: [], ctx: [], kw: [] };   // el filtro elegido sobrevive al ir a una ficha y volver
+  // el botón nombra la vista a la que lleva: «Lista» en Galería, «Galería» en Lista
+  // Proyectos abre en Galería; la Lista solo con el botón, o al «Regresar» de una ficha a la que se llegó desde la Lista
+  var leerVista = function () { var v = !!(window.VTB && VTB.volverLista); if (v) { VTB.volverLista = false; } return v; };
+  if (window.VTB) { VTB.listaGuardada = leerVista; }
+  var filtroGuardado = { tip: [], pais: [], ctx: [], kw: [] };
+  var busqueda = '';                 // texto del buscador del cajón (normalizado: minúsculas, sin acentos); se suma al filtro
+  var norma = function (t) { return (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };   // el filtro elegido sobrevive al ir a una ficha y volver
   var JIT_POS = 18;                                    // amplitud del desplazamiento aleatorio de cada celda (px por eje)
   var ONDA = 8;                                        // amplitud de una ondulación suave que rompe las filas y columnas rectas
   var ruido = function (c, r, sal) { var x = Math.sin(c * 127.1 + r * 311.7 + sal * 74.7) * 43758.5453; return x - Math.floor(x); };
@@ -29,6 +35,7 @@
       (ruido(c, r, 2) * 2 - 1) * JIT_POS + Math.cos(c * 1.21 + r * 0.61) * ONDA
     ];
   };
+  var panelGuardado = null;         // proyecto que mostraba el panel izquierdo: el otro campo (inicio ↔ proyectos) arranca con el mismo
   var vistaGuardada = null;          // {ox, oy, escala}: al volver de una ficha, el campo reaparece donde estaba
 
   /* rótulo de título: misma estructura que vtb_rotulado() de PHP (una letra por <span>) */
@@ -55,6 +62,11 @@
     var datos = todos, N = todos.length;
     if (!N) { return; }
     var ayuda = campo.querySelector('[data-ayuda]'), lista = campo.querySelector('[data-lista]');
+    var esProyectos = campo.dataset.vista === 'proyectos';
+    modoObjeto = !esProyectos;
+    var cambio = VTB.cambioCampo || null; VTB.cambioCampo = null;      // llegada desde el otro campo (inicio ↔ proyectos): se parte del modo anterior y se funde al nuevo
+    if (cambio) { modoObjeto = cambio.deObjeto; }
+    var enLista = false, filtrarLista = null;
 
     var limpiezas = [];
     var oyente = function (o, e, f, op) { o.addEventListener(e, f, op); limpiezas.push(function () { o.removeEventListener(e, f, op); }); };
@@ -118,7 +130,17 @@
       var usaObjeto = modoObjeto && !!p.objeto, ar = usaObjeto ? p.ar_objeto : p.ar;
       var el_ = VTB.fotoElegida && VTB.fotoElegida[p.id];      // última imagen de la galería que se dejó a la vista en la ficha de este proyecto
       if (!usaObjeto && el_) { ar = el_.ar; }
-      img.src = usaObjeto ? (p.objeto_mini || p.objeto) : (el_ ? el_.src : p.mini);   // la celda mide ~150 px: la versión grande sólo se usa en el vuelo a la ficha
+      // fotos: srcset 300/480/768 y «sizes» = ancho real con que se pinta en reposo (celda × variación --v; en verticales, × proporción).
+      // En retina la mitad de las celdas baja la de 480 en vez de la de 768 (−43 % de peso en la primera pantalla); en pantallas 1x, la de 300.
+      // Al recibir el foco (crece ×1,22) la celda pide su versión mayor: ver enfocar(). Objetos y foto elegida: una sola URL, como antes.
+      var conSet = !usaObjeto && !el_ && p.mini_set;
+      if (conSet) {
+        var lado = parseFloat(el.style.width) || 300, v = parseFloat(img.style.getPropertyValue('--v')) || 1;
+        img.dataset.sz = Math.ceil(lado * v * Math.min(1, ar || 1));
+        img.sizes = img.dataset.sz + 'px';
+        img.srcset = p.mini_set;
+      } else { img.removeAttribute('srcset'); img.removeAttribute('sizes'); delete img.dataset.sz; }
+      img.src = usaObjeto ? (p.objeto_mini || p.objeto) : (el_ ? el_.src : p.mini);
       el.classList.toggle('es-objeto', usaObjeto);
       img.style.width = img.style.height = '';
       if (ar >= 1) { img.style.width = '100%'; } else { img.style.height = '100%'; }
@@ -153,7 +175,18 @@
       for (var c = c0; c <= c1; c++) { for (var r = 0; r < kCol(c); r++) { if (!tiles.has(c + ',' + r)) { crearTile(c, r); } } }
     };
 
-    var aplicar = function () { rejilla.style.transform = 'translate(' + ox + 'px,' + oy + 'px) scale(' + escala + ')'; document.body.style.backgroundPosition = ox + 'px 0'; };   // el papel de fondo viaja con el campo
+    /* Con filtro el campo deja de repetirse: si el grupo cabe en pantalla queda fijo en el centro; si no cabe, sólo se desplaza
+       hasta sus bordes (con un pequeño margen), nunca hacia el vacío. Devuelve true si tuvo que corregir ox. */
+    var MARGEN_GRUPO = 48;
+    var limitar = function () {
+      if (!mapa) { return false; }
+      var cols = 1; while (cum(cols) < mapa.length) { cols++; }
+      var gw = X(cols) * escala, antes = ox;
+      if (gw + 2 * MARGEN_GRUPO <= W) { ox = W / 2 - gw / 2; }
+      else { ox = Math.min(MARGEN_GRUPO, Math.max(W - gw - MARGEN_GRUPO, ox)); }
+      return ox !== antes;
+    };
+    var aplicar = function () { if (limitar()) { vx = 0; } rejilla.style.transform = 'translate(' + ox + 'px,' + oy + 'px) scale(' + escala + ')'; document.body.style.backgroundPosition = ox + 'px 0'; };   // el papel de fondo viaja con el campo
 
     /* ───────── Foco: la celda más cercana al puntero (o al centro) ───────── */
     var celdaCercana = function (x, y) {
@@ -172,7 +205,9 @@
       var x = ptr.dentro ? ptr.x : W / 2, y = ptr.dentro ? ptr.y : H / 2;
       var cr = celdaCercana(x, y), t = tiles.get(cr[0] + ',' + cr[1]);
       if (t && t.el.classList.contains('fuera')) { t = null; }
-      if (!ptr.dentro && !ptr.visto && window.matchMedia('(hover:hover)').matches) { t = null; }   // con ratón, al abrir no hay hover hasta que el puntero entra
+      // con ratón, sin el puntero sobre el campo no hay foco: ni al abrir ni al pasar por los controles que flotan encima (filtros rápidos,
+      // Filtrar/Lista, panel). Antes caía a la celda del centro y cada cruce campo↔controles cambiaba el panel y bajaba otra foto grande: tirones.
+      if (!ptr.dentro && window.matchMedia('(hover:hover)').matches) { t = null; }
       if (t && ptr.dentro) {   // con el puntero encima, sólo cuenta si está realmente sobre la imagen (sin margen alrededor)
         var ri = t.img.getBoundingClientRect(), eb = escena.getBoundingClientRect(), px = ptr.x + eb.left, py = ptr.y + eb.top;
         if (px < ri.left || px > ri.right || py < ri.top || py > ri.bottom) { t = null; }
@@ -182,46 +217,48 @@
       focoActual = t || null;
       if (!t) { return; }
       t.el.classList.add('foco');
+      // la celda enfocada se pinta ×1,22: que el navegador elija con ese tamaño (en retina pasa de la de 480 a la de 768; no se vuelve a bajar)
+      if (t.img.dataset.sz && t.img.srcset) { t.img.sizes = Math.ceil(t.img.dataset.sz * 1.22) + 'px'; }
     };
 
-    /* ───────── Vista previa que sigue al puntero: sobre cualquier celda (objeto o foto) aparece la foto del proyecto en grande con su título, lugar, tipología y año debajo ───────── */
-    var previa = document.createElement('div'); previa.className = 'campo-previa'; previa.setAttribute('aria-hidden', 'true');
-    var previaImg = document.createElement('img'); previaImg.alt = ''; previaImg.decoding = 'async'; previa.appendChild(previaImg);
-    var previaNombre = document.createElement('span'); previaNombre.className = 'campo-previa-nombre';
-    var previaTexto = document.createElement('div'); previaTexto.className = 'campo-previa-texto'; previa.appendChild(previaTexto); previaTexto.appendChild(previaNombre);
-    var previaPie = document.createElement('div'); previaPie.className = 'campo-previa-pie'; previaTexto.appendChild(previaPie);
-    var previaDatos = document.createElement('span'); previaDatos.className = 'campo-previa-datos'; previaPie.appendChild(previaDatos);
-    var previaAnio = document.createElement('span'); previaAnio.className = 'campo-previa-anio'; previaPie.appendChild(previaAnio);
-    escena.appendChild(previa);
-    var previaId = null;
-    var actualizarPrevia = function () {
-      var t = focoActual, p = t && datos[t.i];
-      var ver = !!(p && ptr.dentro && !arrastra && !bloqueado && !campo.classList.contains('saliendo'));
-      if (!ver) { previa.classList.remove('visible'); campo.classList.remove('con-previa'); tiles.forEach(function (tl) { tl.el.classList.remove('tapada'); }); return; }
-      if (previaId !== p.id) {
-        previaId = p.id; previaImg.src = p.grande || p.mini;
-        previa.style.setProperty('--ar', p.ar || 1.5);
-        previaNombre.textContent = p.titulo;
-        previaDatos.textContent = ''; [p.lugar, p.tip_n].forEach(function (t) { if (t) { var l = document.createElement('span'); l.textContent = t; previaDatos.appendChild(l); } });
-        previaAnio.textContent = p.anio ? String(p.anio) : '';
-      }
-      var w = previa.offsetWidth || 320, h = previa.offsetHeight || 220;
-      var x = ptr.x + 26, y = ptr.y - h - 18;
-      if (x + w > W - 12) { x = ptr.x - w - 26; }
-      if (y < 12) { y = ptr.y + 24; }
-      var vis = Math.min(H, window.innerHeight - campo.getBoundingClientRect().top);   // el campo es más alto que la ventana: lo visible acaba en el borde inferior del viewport
-      previa.classList.toggle('texto-arriba', y + h > vis - 12);                        // si el texto se cortaría abajo, va encima de la foto
-      previa.style.transform = 'translate(' + Math.max(12, x).toFixed(1) + 'px,' + Math.max(12, Math.min(y, vis - h - 12)).toFixed(1) + 'px)';
-      previa.classList.add('visible'); campo.classList.add('con-previa');
-      // sólo se aclaran las piezas que tocan la tarjeta de vista previa
-      var pr = previa.getBoundingClientRect();
-      tiles.forEach(function (tl) {
-        var r = tl.img.getBoundingClientRect();
-        tl.el.classList.toggle('tapada', r.right > pr.left && r.left < pr.right && r.bottom > pr.top && r.top < pr.bottom);
+    /* ───────── Panel de control a la izquierda: muestra el proyecto bajo el cursor y se queda con el último ───────── */
+    var panel = campo.querySelector('[data-panel]');
+    var panelId = null;
+    var llenarPanel = function (p) {
+      if (!panel || !p || panelId === p.id) { return; }
+      panelId = p.id;
+      var em = panel.querySelector('[data-panel-emblema]'), fo = panel.querySelector('[data-panel-foto]');
+      if (p.objeto) { em.src = p.objeto_mini || p.objeto; em.hidden = false; } else { em.removeAttribute('src'); em.hidden = true; }
+      // caja 2:3 con object-fit:cover: una foto apaisada se pinta a todo el alto, así que el ancho necesario es max(ancho, alto × proporción)
+      if (p.foto_set) {
+        var fw = fo.clientWidth || panel.clientWidth || 280, fh = fo.clientHeight || fw * 1.5;
+        fo.sizes = Math.ceil(Math.max(fw, fh * (p.ar || 1))) + 'px'; fo.srcset = p.foto_set;
+      } else { fo.removeAttribute('srcset'); fo.removeAttribute('sizes'); }
+      fo.src = p.grande || p.mini;
+      if (!fo.complete) { fo.onload = function () { marcarTapadas(); }; }
+      panel.querySelector('[data-panel-nombre]').textContent = p.titulo;
+      var d = panel.querySelector('[data-panel-datos]'); d.textContent = '';
+      [p.lugar, p.tip_n].forEach(function (t) { if (t) { var l = document.createElement('span'); l.textContent = t; d.appendChild(l); } });
+      panel.querySelector('[data-panel-anio]').textContent = p.anio ? String(p.anio) : '';
+      panel.classList.add('lleno'); if (typeof marcarTapadas === 'function') { marcarTapadas(); }
+      if (!quieto) { panel.classList.remove('cambia'); void panel.offsetWidth; panel.classList.add('cambia'); }
+    };
+    // piezas que tocan algún elemento del panel: más transparentes (el campo pasa por debajo del panel)
+    var piezasPanel = panel ? [].slice.call(panel.querySelectorAll('[data-panel-emblema],[data-panel-foto],[data-panel-nombre],.campo-panel-pie')) : [];
+    var marcarTapadas = function () {
+      if (!piezasPanel.length || getComputedStyle(panel).display === 'none') { return; }
+      if (!panel.classList.contains('lleno')) { tiles.forEach(function (t) { t.el.classList.remove('tapada'); }); return; }   // columna vacía (al cargar, con el lema): no tapa nada
+      var M = 10, cajas = piezasPanel.filter(function (e) { return !e.hidden; }).map(function (e) { return e.getBoundingClientRect(); })
+        .filter(function (r) { return r.width && r.height; });
+      tiles.forEach(function (t) {
+        var r = t.img.getBoundingClientRect(), toca = false;
+        for (var k = 0; k < cajas.length && !toca; k++) { var b = cajas[k]; toca = r.right > b.left - M && r.left < b.right + M && r.bottom > b.top - M && r.top < b.bottom + M; }
+        t.el.classList.toggle('tapada', toca);
       });
     };
+    var actualizarPrevia = function () { if (focoActual && !bloqueado) { llenarPanel(datos[focoActual.i]); } };
 
-    var tick = function () { raf = 0; sincronizar(); actualizarFoco(); actualizarPrevia(); };
+    var tick = function () { raf = 0; sincronizar(); actualizarFoco(); actualizarPrevia(); marcarTapadas(); };
     var pedirTick = function () { if (!raf) { raf = requestAnimationFrame(tick); } };
 
     /* ───────── Zoom ───────── */
@@ -290,7 +327,7 @@
     }, { passive: false });
 
     oyente(document, 'keydown', function (e) {
-      if (bloqueado || (cajon && cajon.classList.contains('abierto')) || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '')) { return; }
+      if (bloqueado || enLista || (cajon && cajon.classList.contains('abierto')) || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '')) { return; }
       var paso = 120, m = { ArrowLeft: paso, ArrowUp: paso, ArrowRight: -paso, ArrowDown: -paso }[e.key];
       if (m) { e.preventDefault(); ox += m; aplicar(); pedirTick(); }
     });
@@ -355,7 +392,13 @@
 
     /* ───────── API para el router (volver desde una ficha) ───────── */
     VTB.campo = {
+      // inicio ↔ proyectos: el router funde emblemas ↔ fotos al hacer clic, mientras carga la página nueva; devuelve lo que tarda
+      fundirA: function (valor) { if (enLista || modoObjeto === valor) { return 0; } clearTimeout(tLlegada); cambiarModo(valor); return quieto ? 0 : DUR_FUNDIDO + 5 * 22 + 40; },
       rectDe: function (id) {
+        if (enLista) {
+          var pa = filaActiva && datos[parseInt(filaActiva.dataset.i, 10)];
+          return pa && pa.id === id && lFoto ? { rect: lFoto.getBoundingClientRect(), img: lFoto } : null;
+        }
         var mejor = null, dmin = Infinity;
         tiles.forEach(function (t) {
           if (datos[t.i].id !== id) { return; }
@@ -424,9 +467,9 @@
     if (tipParam) {
       // una tipología del menú: el campo abre con las fotos, sin encender los objetos, y con ese filtro activo
       modoObjeto = false; pintarModo();
-    } else if (/[?&]modo=fotos\b/.test(location.search)) {
-      modoObjeto = false; pintarModo();
-      tLlegada = setTimeout(function () { cambiarModo(true); }, quieto ? 0 : 1500);
+    }
+    if (cambio && modoObjeto === esProyectos) {          // inicio → proyectos: los emblemas se funden en fotos (y al revés)
+      tLlegada = setTimeout(function () { cambiarModo(!esProyectos); }, quieto ? 0 : 140);
       limpiezas.push(function () { clearTimeout(tLlegada); });
     }
 
@@ -434,19 +477,21 @@
     var btnFiltro = campo.querySelector('[data-filtro-abrir]'), cajon = campo.querySelector('[data-cajon]'), fondo = campo.querySelector('[data-cajon-fondo]');
     var filtroN = campo.querySelector('[data-filtro-n]'), filtroCuenta = campo.querySelector('[data-filtro-cuenta]'), filtroVacio = campo.querySelector('[data-filtro-vacio]');
     var pildoras = [].slice.call(campo.querySelectorAll('.filtro[data-grupo]'));
+    var buscador = campo.querySelector('[data-filtro-buscar]');
     var coincide = function (p, f) {
+      if (busqueda && norma([p.titulo, p.lugar, p.tip_n, p.anio].join(' ')).indexOf(busqueda) < 0) { return false; }
       return (!f.tip.length || p.tip.some(function (t) { return f.tip.indexOf(t) > -1; })) && (!f.pais.length || f.pais.indexOf(p.pais) > -1) && (!f.ctx.length || (p.ctx || []).some(function (t) { return f.ctx.indexOf(t) > -1; })) && (!f.kw.length || (p.kw || []).some(function (t) { return f.kw.indexOf(t) > -1; }));
     };
     var pintarPildoras = function () {
       pildoras.forEach(function (b) { b.setAttribute('aria-pressed', filtroGuardado[b.dataset.grupo].indexOf(b.dataset.valor) > -1 ? 'true' : 'false'); });
-      var activos = filtroGuardado.tip.length + filtroGuardado.pais.length + filtroGuardado.ctx.length + filtroGuardado.kw.length;
+      var activos = filtroGuardado.tip.length + filtroGuardado.pais.length + filtroGuardado.ctx.length + filtroGuardado.kw.length + (busqueda ? 1 : 0);
       if (filtroN) { filtroN.hidden = !activos; filtroN.textContent = String(activos); }
       var cuantos = todos.filter(function (p) { return coincide(p, filtroGuardado); }).length;
       if (filtroCuenta) { filtroCuenta.textContent = String(cuantos); }
       if (filtroVacio) { filtroVacio.hidden = cuantos > 0; }
       return cuantos;
     };
-    var hayFiltro = function () { return filtroGuardado.tip.length + filtroGuardado.pais.length + filtroGuardado.ctx.length + filtroGuardado.kw.length > 0; };
+    var hayFiltro = function () { return !!busqueda || filtroGuardado.tip.length + filtroGuardado.pais.length + filtroGuardado.ctx.length + filtroGuardado.kw.length > 0; };
     // los proyectos que no cumplen el filtro siguen en el campo, muy tenues y sin poder entrar a ellos
     var marcarTile = function (t) { t.el.classList.toggle('fuera', hayFiltro() && !coincide(datos[t.i], filtroGuardado)); };
     // con un filtro activo el campo se reduce a los resultados: se agrupan en el centro y el resto desaparece (sin filtro, vuelve el campo completo)
@@ -463,6 +508,7 @@
     var tReagrupa = 0;
     var cambiarFiltro = function () {
       pintarPildoras();
+      if (filtrarLista) { filtrarLista(); }
       clearTimeout(tReagrupa);
       var rehacer = function () {
         tiles.forEach(function (t) { if (!t.el.classList.contains('elegida')) { t.el.remove(); } }); tiles.clear();
@@ -484,10 +530,11 @@
       campo.classList.add('reagrupando');                // los actuales se desvanecen y luego entra el grupo nuevo
       tReagrupa = setTimeout(rehacer, 280);
     };
-    // llegada desde el menú: «Proyectos» limpia el filtro; una tipología lo deja con esa tipología
-    if (tipParam || /[?&]modo=fotos\b/.test(location.search) || VTB.reiniciarFiltro) {
+    // llegada desde el menú: «Proyectos» limpia el filtro; una tipología lo deja con esa tipología.
+    // Al pasar de un campo al otro (inicio ↔ proyectos) el filtro tampoco se conserva: cada uno empieza sin filtro (al volver de una ficha, sí)
+    if (tipParam || VTB.reiniciarFiltro || cambio) {
       VTB.reiniciarFiltro = false;
-      filtroGuardado = { tip: [], pais: [], ctx: [], kw: [] };
+      filtroGuardado = { tip: [], pais: [], ctx: [], kw: [] }; busqueda = '';
       if (tipParam && pildoras.some(function (p) { return p.dataset.grupo === 'tip' && p.dataset.valor === tipParam; })) { filtroGuardado.tip = [tipParam]; }
     }
     pildoras.forEach(function (b) {
@@ -500,7 +547,18 @@
       });
     });
     var limpiar = campo.querySelector('[data-filtro-limpiar]');
-    if (limpiar) { oyente(limpiar, 'click', function () { filtroGuardado = { tip: [], pais: [], ctx: [], kw: [] }; cambiarFiltro(); }); }
+    if (limpiar) { oyente(limpiar, 'click', function () { filtroGuardado = { tip: [], pais: [], ctx: [], kw: [] }; busqueda = ''; if (buscador) { buscador.value = ''; buscador.dispatchEvent(new Event('input')); } cambiarFiltro(); }); }
+    // buscador del cajón: se suma a los demás filtros (campo y lista); espera a que se deje de escribir para reagrupar el campo
+    if (buscador) {
+      if (busqueda) { buscador.value = busqueda; }
+      var tBusca = 0;
+      oyente(buscador, 'input', function () {
+        clearTimeout(tBusca);
+        tBusca = setTimeout(function () { var q = norma(buscador.value.trim()); if (q !== busqueda) { busqueda = q; cambiarFiltro(); } }, 260);
+      });
+      oyente(buscador, 'keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(tBusca); var q = norma(buscador.value.trim()); if (q !== busqueda) { busqueda = q; cambiarFiltro(); } } });
+      limpiezas.push(function () { clearTimeout(tBusca); });
+    }
     var abrirCajon = function () {
       cajon.hidden = false; fondo.hidden = false; btnFiltro.setAttribute('aria-expanded', 'true');
       void cajon.offsetWidth;                          // fija el estado cerrado antes de animar la apertura
@@ -542,7 +600,7 @@
     if (mapa && !volverMatch) { centrarGrupo(); }
     aplicar(); pintarZoom(); sincronizar(); actualizarFoco();
 
-    if (!vistaGuardada || !volverA) {
+    if (!cambio && (!vistaGuardada || !volverA)) {
       if (!quieto) {
         // aparición: las piezas surgen desde el centro hacia afuera
         campo.classList.add('intro');
@@ -558,11 +616,91 @@
     }
 
 
+    // el panel no empieza vacío: muestra el proyecto que queda al centro (o al que se vuelve)
+    if (cambio && panel) { panel.style.transition = 'none'; }        // llegada desde el otro campo: el panel ya estaba lleno, no se vuelve a fundir
+    // inicio ↔ proyectos: el panel NO hereda el proyecto que se mostraba; empieza vacío con el lema, como en una carga normal
+    var pSigue = null; if (cambio) { panelGuardado = null; }
+    var quietoAntes = quieto; if (pSigue) { quieto = true; }           // sin la animación de cambio de proyecto
+    if (pSigue) { llenarPanel(pSigue); }
+    // al cargar, la columna queda vacía y se ve el lema; el primer proyecto bajo el cursor la llena (y el lema se va)
+    quieto = quietoAntes;
+    if (cambio && panel) { void panel.offsetWidth; requestAnimationFrame(function () { panel.style.transition = ''; }); }
+    if (volverA) { var iv = datos.findIndex(function (p) { return p.id === volverA; }); if (iv > -1) { panelId = null; llenarPanel(datos[iv]); } }
+
+    /* ───────── Proyectos · modo Lista ───────── */
+    var vistaLista = campo.querySelector('[data-lista-vista]'), btnVista = campo.querySelector('[data-vista-toggle]');
+    if (vistaLista && btnVista) {
+      var filas = [].slice.call(vistaLista.querySelectorAll('[data-lista-fila]'));
+      var vacia = vistaLista.querySelector('[data-lista-vacia]');
+      var lEmblema = vistaLista.querySelector('[data-lista-emblema]'), lDetalle = vistaLista.querySelector('[data-lista-detalle]');
+      var lFoto = vistaLista.querySelector('[data-lista-foto]'), filaActiva = null;
+      var mostrarFila = function (a) {
+        if (!a || a === filaActiva) { return; }
+        if (filaActiva) { filaActiva.classList.remove('activa'); }
+        filaActiva = a; a.classList.add('activa');
+        var p = datos[parseInt(a.dataset.i, 10)];
+        lFoto.src = p.grande || p.mini; lFoto.style.setProperty('--ar', p.ar || 1.5);
+        vistaLista.querySelector('[data-lista-nombre]').textContent = p.titulo;
+        var d = vistaLista.querySelector('[data-lista-datos]'); d.textContent = '';
+        [p.lugar, p.tip_n].forEach(function (t) { if (t) { var l = document.createElement('span'); l.textContent = t; d.appendChild(l); } });
+        vistaLista.querySelector('[data-lista-anio]').textContent = p.anio ? String(p.anio) : '';
+        if (p.objeto) { lEmblema.src = p.objeto_mini || p.objeto; lEmblema.hidden = false; } else { lEmblema.hidden = true; }
+        // el emblema se alinea con la fila (dentro de la vista de lista)
+        var rv = vistaLista.getBoundingClientRect(), rf = a.getBoundingClientRect();
+        lEmblema.style.setProperty('--y', (rf.top + rf.height / 2 - rv.top).toFixed(1) + 'px');
+        lDetalle.classList.add('visible'); lEmblema.classList.add('visible');
+        if (!quieto) { lDetalle.classList.remove('cambia'); void lDetalle.offsetWidth; lDetalle.classList.add('cambia'); }
+        llenarPanel(p);
+      };
+      filtrarLista = function () {
+        var n = 0, primera = null;
+        filas.forEach(function (a) {
+          var p = datos[parseInt(a.dataset.i, 10)];
+          var ok = coincide(p, filtroGuardado);
+          a.parentNode.hidden = !ok; if (ok) { n++; if (!primera) { primera = a; } }
+        });
+        if (vacia) { vacia.hidden = n > 0; }
+        if (filaActiva && filaActiva.parentNode.hidden) { filaActiva.classList.remove('activa'); filaActiva = null; }
+        if (!filaActiva && primera) { mostrarFila(primera); }
+        else if (filaActiva) { var fa = filaActiva; filaActiva = null; fa.classList.remove('activa'); mostrarFila(fa); }   // la lista cambió: el emblema se vuelve a alinear con su fila
+        if (!n) { lDetalle.classList.remove('visible'); lEmblema.classList.remove('visible'); }
+      };
+      filas.forEach(function (a) {
+        oyente(a, 'pointerenter', function () { mostrarFila(a); });
+        oyente(a, 'focus', function () { mostrarFila(a); });
+      });
+      // la foto grande de la derecha también lleva al proyecto: equivale a pulsar su fila (el router hace volar esta misma foto a la ficha)
+      oyente(lFoto, 'click', function () { if (filaActiva) { filaActiva.click(); } });
+      oyente(vistaLista.querySelector('[data-lista-filas]'), 'scroll', function () { var a = filaActiva; filaActiva = null; if (a) { a.classList.remove('activa'); mostrarFila(a); } }, { passive: true });
+      var pintarVista = function () {
+        btnVista.setAttribute('aria-pressed', enLista ? 'true' : 'false');
+        btnVista.querySelector('[data-vista-t]').textContent = enLista ? 'Galería' : 'Lista';
+        campo.classList.toggle('en-lista', enLista);
+      };
+      var ponerLista = function (v, animado) {
+        enLista = v; pintarVista();
+        if (v) {
+          vistaLista.hidden = false; filtrarLista();
+          if (animado && !quieto) { vistaLista.classList.add('entrando'); void vistaLista.offsetWidth; vistaLista.classList.remove('entrando'); }
+          ptr.dentro = false; if (focoActual) { focoActual.el.classList.remove('foco'); focoActual = null; }
+        } else {
+          vistaLista.hidden = true; pedirTick();
+        }
+      };
+      oyente(btnVista, 'click', function () { ponerLista(!enLista, true); });
+      if (leerVista()) {
+        ponerLista(true, false);
+        // de vuelta de una ficha: su fila queda activa y a la vista
+        var filaVuelta = volverA ? filas.find(function (a) { var p = datos[parseInt(a.dataset.i, 10)]; return p && p.id === volverA && !a.parentNode.hidden; }) : null;
+        if (filaVuelta) { filaVuelta.scrollIntoView({ block: 'center', behavior: 'instant' }); if (filaActiva) { filaActiva.classList.remove('activa'); } filaActiva = null; mostrarFila(filaVuelta); }
+      } else { pintarVista(); }
+    }
+
     oyente(window, 'resize', function () { medir(); aplicar(); pedirTick(); });
 
     limpiezas.push(function () { document.body.style.backgroundPosition = ''; document.body.style.transition = ''; parar(); if (raf) { cancelAnimationFrame(raf); } VTB.campo = null; });
     return function () {
-      vistaGuardada = { ox: ox, oy: oy, escala: escala };
+      vistaGuardada = { ox: ox, oy: oy, escala: escala }; panelGuardado = panelId;
       limpiezas.forEach(function (f) { f(); });
     };
   });

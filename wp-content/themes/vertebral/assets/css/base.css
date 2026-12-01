@@ -12,8 +12,8 @@
 }
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-/* textura de papel acuarela en todo el sitio (assets/marca/papel.jpg, mosaico sin costuras) mezclada por multiplicación con el crema; fija al viewport para que cabecera y cuerpo coincidan */
-body{margin:0;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column;background-color:var(--fondo,var(--crema));transition:background-color 1.4s cubic-bezier(.4,0,.2,1);background-image:url(../marca/papel.jpg);background-size:500px 500px;background-blend-mode:multiply;background-attachment:fixed}
+/* textura de papel acuarela en todo el sitio (assets/marca/papel.webp, mosaico sin costuras) mezclada por multiplicación con el crema; fija al viewport para que cabecera y cuerpo coincidan */
+body{margin:0;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column;background-color:var(--fondo,var(--crema));transition:background-color 1.4s cubic-bezier(.4,0,.2,1);background-image:url(../marca/papel.webp);background-size:500px 500px;background-blend-mode:multiply;background-attachment:fixed}
 body > .wp-site-blocks{flex:1;display:flex;flex-direction:column}
 .wp-site-blocks > main{flex:1}
 img{max-width:100%;height:auto}
@@ -25,7 +25,7 @@ img{max-width:100%;height:auto}
 
 /* Cabecera (idéntica en espíritu a header.top de los prototipos) */
 header.top{position:relative;display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:10px 24px;padding:22px var(--gutter);background:none;border-bottom:0}
-header.top::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-color:var(--fondo,var(--crema));background-image:url(../marca/papel.jpg);background-size:500px 500px;background-blend-mode:multiply;background-attachment:fixed;transition:background-color 1.4s cubic-bezier(.4,0,.2,1),opacity .7s ease}
+header.top::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-color:var(--fondo,var(--crema));background-image:url(../marca/papel.webp);background-size:500px 500px;background-blend-mode:multiply;background-attachment:fixed;transition:background-color 1.4s cubic-bezier(.4,0,.2,1),opacity .7s ease}
 header.top .marca{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--acento-texto);text-decoration:none;font-family:var(--mono)}
 header.top .marca:hover{color:var(--texto)}
 header.top .marca-logo{display:block;width:clamp(150px,19vw,240px);aspect-ratio:800/73;background:var(--texto);-webkit-mask:url(../marca/vertebral-logo.png) center/contain no-repeat;mask:url(../marca/vertebral-logo.png) center/contain no-repeat;transition:background-color .25s ease}
@@ -35,7 +35,7 @@ header.top .wp-block-navigation .wp-block-navigation__container{gap:10px 26px}
 header.top .wp-block-navigation a{color:var(--texto-suave);text-decoration:none;padding-bottom:3px;border-bottom:1px solid transparent;transition:color .25s ease,border-color .25s ease}
 header.top .wp-block-navigation a:hover{color:var(--texto)}
 header.top .wp-block-navigation .current-menu-item > a,header.top .wp-block-navigation a[aria-current="page"]{color:var(--texto);border-color:var(--texto)}
-header.top .wp-block-navigation__responsive-container.is-menu-open{background-color:var(--fondo,var(--crema))!important;background-image:url(../marca/papel.jpg);background-size:500px 500px;background-blend-mode:multiply;color:var(--texto);padding:0}
+header.top .wp-block-navigation__responsive-container.is-menu-open{background-color:var(--fondo,var(--crema))!important;background-image:url(../marca/papel.webp);background-size:500px 500px;background-blend-mode:multiply;color:var(--texto);padding:0}
 header.top .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-container-content{padding:12vh clamp(10px,1.6vw,20px) 22px;box-sizing:border-box;align-items:stretch;width:100%}
 header.top .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__container{display:block;width:100%;border-top:1px solid var(--linea);padding:0;margin:0}
 header.top .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item{display:block;width:100%;border-bottom:1px solid var(--linea)}
@@ -131,7 +131,7 @@ h1,h2,h3,h4,h5,h6,.wp-block-post-title,.tarjeta-nombre,.vecino-nombre,.wp-block-
 @media (max-width:599px){
   header.top .wp-block-navigation__responsive-container.is-menu-open{background:rgb(var(--texto-rgb) / .38)!important;background-image:none!important;padding:0;display:flex;flex-direction:column;justify-content:flex-end}
   header.top .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-container-close{position:relative;top:auto;right:auto;align-self:flex-end;margin:0 14px -40px auto!important;z-index:2}
-  header.top .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-container-content{width:100%;margin:0;padding:44px 10px max(18px,env(safe-area-inset-bottom));max-height:86vh;overflow:auto;background-color:var(--fondo,var(--crema));background-image:url(../marca/papel.jpg);background-size:500px 500px;background-blend-mode:multiply;border-radius:18px 18px 0 0;box-shadow:0 -14px 40px -12px rgb(var(--texto-rgb) / .45);animation:hoja-sube .38s cubic-bezier(.16,1,.3,1)}
+  header.top .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-container-content{width:100%;margin:0;padding:44px 10px max(18px,env(safe-area-inset-bottom));max-height:86vh;overflow:auto;background-color:var(--fondo,var(--crema));background-image:url(../marca/papel.webp);background-size:500px 500px;background-blend-mode:multiply;border-radius:18px 18px 0 0;box-shadow:0 -14px 40px -12px rgb(var(--texto-rgb) / .45);animation:hoja-sube .38s cubic-bezier(.16,1,.3,1)}
   header.top .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-container-content::before{content:'';position:absolute;top:10px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:rgb(var(--texto-rgb) / .25)}
   header.top .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content{font-size:clamp(26px,8vw,40px)}
 }
@@ -180,7 +180,7 @@ html.nav-oculta .listado-abrir{transform:translateY(-120px)}
 /* cabecera con scroll: color liso sin textura (se funde sobre la capa de papel); arriba del todo conserva el papel */
 header.top::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-color:var(--fondo,var(--crema));opacity:0;transition:opacity .3s ease,background-color 1.4s cubic-bezier(.4,0,.2,1)}
 html.nav-scroll header.top::after{opacity:1}
-body.home header.top::after{display:none}
+body.con-campo header.top::after{display:none}
 
 /* escritorio: menú abierto en línea; el burger/hoja inferior solo en móvil (<600px) */
 @media (min-width:600px){
@@ -202,3 +202,9 @@ html.cursor-propio,html.cursor-propio *{cursor:none!important}
 .cursor-punto.presion i{transform:scale(.8)}
 .cursor-punto.sobre.presion i{transform:scale(1)}
 @media (prefers-reduced-motion:reduce){ .cursor-punto i{transition:none} }
+
+/* Footer en pantallas táctiles: zona de toque de 44 px (el texto no cambia de tamaño; el relleno se compensa con margen negativo) */
+@media (pointer:coarse){
+  .pie a,.subpie a{display:inline-flex;align-items:center;min-height:44px;margin-block:-10px;padding-block:10px}
+  .pie a{display:flex}
+}

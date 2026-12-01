@@ -29,8 +29,39 @@
         if (!lejos) { var im = s.querySelector('img'); if (im && im.loading === 'lazy') { im.loading = 'eager'; } }  // precarga ±2
       });
       pv.style.setProperty('--x', ((actual + 0.5) / n).toFixed(4));
+      colocar();
       if (o.alCambiar) { o.alCambiar(actual); }
     };
+    /* Vecinas que asoman (sólo si o.asomar() lo pide: el héroe en escritorio). La siguiente deja ver una franja nítida en el borde
+       derecho y la anterior en el izquierdo; como cada imagen tiene su propio ancho, la posición se calcula con su caja en reposo
+       (offsetLeft/offsetWidth no incluyen el transform). */
+    var asoma = false;
+    var colocar = function () {
+      var on = !!(o.asomar && o.asomar());
+      if (on !== asoma) { asoma = on; pv.classList.toggle('asoma', on); }
+      if (!on) { slides.forEach(function (s) { s.style.removeProperty('--px'); }); pv.style.removeProperty('--pk'); pv.style.removeProperty('--pg'); return; }
+      var W = pv.clientWidth, P = Math.round(Math.max(48, Math.min(96, W * 0.05))), G = Math.round(Math.max(12, Math.min(20, W * 0.012)));
+      pv.style.setProperty('--pk', P + 'px'); pv.style.setProperty('--pg', G + 'px');
+      for (var i = Math.max(0, actual - 3); i <= Math.min(n - 1, actual + 3); i++) {
+        var s = slides[i], ims = s.querySelectorAll('img'), d = i - actual;
+        if (!ims.length || s.dataset.d === 'x' || s.dataset.d === '-x') { continue; }
+        var l = Infinity, r = -Infinity, px = 0;   // un slide puede llevar dos imágenes (par de verticales): cuenta su extensión total
+        for (var k = 0; k < ims.length; k++) { l = Math.min(l, ims[k].offsetLeft); r = Math.max(r, ims[k].offsetLeft + ims[k].offsetWidth); }   // offsetParent = la figura (posicionada)
+        var w = r - l;
+        if (d === 1) { px = W - P - l; }
+        else if (d === -1) { px = P - (l + w); }
+        else if (d > 1) { px = W + 40 - l; }
+        else if (d < -1) { px = -(l + w) - 40; }
+        s.style.setProperty('--px', px.toFixed(1) + 'px');
+      }
+    };
+    var rafCol = 0;
+    var recolocar = function () { if (!rafCol) { rafCol = requestAnimationFrame(function () { rafCol = 0; colocar(); }); } };
+    if (o.asomar) {
+      oyente(window, 'resize', recolocar);
+      slides.forEach(function (s) { var im = s.querySelector('img'); if (im) { oyente(im, 'load', recolocar); } });
+      limp.push(function () { cancelAnimationFrame(rafCol); });
+    }
     var ir = function (i) {
       i = Math.max(0, Math.min(n - 1, i));
       if (i === actual || bloqueado) { return; }
@@ -78,7 +109,11 @@
     var arr = null, movido = false;
     var pintarArrastre = function (dx) {
       var t = dx / (innerWidth * 0.5);
-      if ((actual === 0 && t > 0) || (actual === n - 1 && t < 0)) { t *= 0.3; }   // goma en los extremos
+      if ((actual === 0 && t > 0) || (actual === n - 1 && t < 0)) { t *= 0.3; dx *= 0.3; }   // goma en los extremos
+      if (asoma) {   // con vecinas que asoman, todo el carril sigue al puntero tal cual
+        for (var j = Math.max(0, actual - 3); j <= Math.min(n - 1, actual + 3); j++) { slides[j].style.setProperty('--dx', dx.toFixed(1) + 'px'); }
+        return;
+      }
       // sólo las cercanas (con cientos de slides recorrerlas todas en cada movimiento era lo que hacía lag)
       for (var i = Math.max(0, actual - 3); i <= Math.min(n - 1, actual + 3); i++) {
         var s = slides[i], d = i - actual + t;
@@ -92,7 +127,7 @@
       pv.classList.remove('arrastrando');
       pv.classList.add('suelta'); clearTimeout(tSuelta); tSuelta = setTimeout(function () { pv.classList.remove('suelta'); }, 420);   // al soltar, continúa desde donde está: más corto y sin arranque lento
       if (rafArr) { cancelAnimationFrame(rafArr); rafArr = 0; }
-      for (var i = Math.max(0, actual - 3); i <= Math.min(n - 1, actual + 3); i++) { ['--d', '--s', '--o'].forEach(function (v) { slides[i].style.removeProperty(v); }); }
+      for (var i = Math.max(0, actual - 3); i <= Math.min(n - 1, actual + 3); i++) { ['--d', '--s', '--o', '--dx'].forEach(function (v) { slides[i].style.removeProperty(v); }); }
       if (Math.abs(dx) > Math.min(110, innerWidth * 0.12)) { ir(actual + (dx < 0 ? 1 : -1)); }
     };
     oyente(escena, 'dragstart', function (e) { e.preventDefault(); });   // el enlace/imagen no se arrastra como archivo
@@ -118,6 +153,39 @@
     return { destruir: function () { limp.forEach(function (f) { f(); }); limp = []; }, ir: ir };
   }
 
+  /* Dos verticales seguidas en un mismo slide del héroe (escritorio), si caben juntas a la altura del slider. Se decide al montar:
+   * la segunda figura se vacía en la primera (.pv-par) y desaparece; los puntos se reajustan al nuevo número de slides.
+   * El slide 0 (imagen principal, con la carta al lado) nunca se empareja. */
+  function emparejarVerticales(pv) {
+    if (!window.matchMedia('(min-width: 900px)').matches) { return; }
+    var figs = [].slice.call(pv.querySelectorAll('.pv-slide'));
+    if (figs.length < 3) { return; }
+    var muestra = figs[1].querySelector('img'); if (!muestra) { return; }
+    var H = parseFloat(getComputedStyle(muestra).height) || 0; if (!H) { return; }
+    var W = pv.clientWidth, P = Math.max(48, Math.min(96, W * 0.05)), G = Math.max(12, Math.min(20, W * 0.012));
+    var disp = W - 2 * (P + G);   // el mismo hueco que deja el deslizador a la imagen activa
+    var prop = function (f) { var im = f.querySelector('img'), w = im && +im.getAttribute('width'), h = im && +im.getAttribute('height'); return w && h ? w / h : 0; };
+    var hubo = false;
+    for (var i = 1; i < figs.length - 1; i++) {
+      var a = prop(figs[i]), b = prop(figs[i + 1]);
+      // caben si, a la altura del slider (o hasta un 12 % más bajas), las dos entran en el hueco de la imagen activa
+      if (a && b && a < 1 && b < 1 && H * 0.88 * (a + b) + G <= disp) {
+        var h = Math.min(H, (disp - G) / (a + b));
+        figs[i].classList.add('pv-par');
+        if (h < H) { figs[i].style.setProperty('--par-h', Math.floor(h) + 'px'); }
+        [].slice.call(figs[i + 1].children).forEach(function (c) { figs[i].appendChild(c); });
+        figs[i + 1].remove(); hubo = true; i++;
+      }
+    }
+    if (!hubo) { return; }
+    var quedan = pv.querySelectorAll('.pv-slide'), m = quedan.length;
+    pv.dataset.total = m;
+    [].slice.call(pv.querySelectorAll('.pv-punto')).forEach(function (b, k) {
+      if (k >= m) { b.remove(); return; }
+      b.dataset.ir = k; b.setAttribute('aria-label', 'Imagen ' + (k + 1) + ' de ' + m);
+    });
+  }
+
   VTB.montar.push(function (raiz) {
     var ficha = raiz.querySelector('.ficha');
     if (!ficha) { return; }
@@ -134,6 +202,19 @@
       var flecha = pv.querySelector('[data-scroll-abajo]');
       if (flecha) { oyente(flecha, 'click', function () { var r = pv.getBoundingClientRect(); window.scrollTo({ top: window.scrollY + r.bottom - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-alto')) || 0), behavior: quieto ? 'auto' : 'smooth' }); }); }
       // la ficha (símbolo + texto) aparece cuando la imagen del primer slide ya está completamente visible: sin vuelo ni transiciones en curso y decodificada
+      // puntos de navegación: con muchas imágenes sólo se ven 9 alrededor de la activa (los de los extremos, más chicos)
+      var puntos = [].slice.call(pv.querySelectorAll('.pv-punto'));
+      var pintarPuntos = function (a) {
+        var m = puntos.length, V = 9; if (!m) { return; }
+        var ini = m <= V ? 0 : Math.max(0, Math.min(m - V, a - 4)), fin = m <= V ? m - 1 : ini + V - 1;
+        puntos.forEach(function (b, i) {
+          var dentro = i >= ini && i <= fin;
+          b.hidden = !dentro;
+          b.classList.toggle('activo', i === a);
+          b.classList.toggle('chico', dentro && ((i === ini && ini > 0) || (i === fin && fin < m - 1)));
+          if (i === a) { b.setAttribute('aria-current', 'true'); } else { b.removeAttribute('aria-current'); }
+        });
+      };
       var fichaTok = 0;
       var revisarCarta = function () {
         var tok = ++fichaTok, s0 = pv.querySelector('.pv-slide[data-i="0"]');
@@ -143,8 +224,10 @@
         var an = s0.getAnimations({ subtree: true }).map(function (x) { return x.finished.catch(function () {}); });
         Promise.all(an).then(function () { if (tok === fichaTok && s0.dataset.d === '0') { requestAnimationFrame(function () { if (tok === fichaTok) { pv.classList.add('carta-lista'); } }); } });
       };
+      emparejarVerticales(pv);
       var dsPv = deslizador(pv, pv.querySelector('[data-escena]') || pv, [].slice.call(pv.querySelectorAll('.pv-slide')), {
-        alCambiar: function (a) { pv.classList.toggle('en-primero', a === 0); revisarCarta(); },   // la ficha técnica solo vive en el primer slide
+        asomar: function () { return window.matchMedia('(min-width: 900px)').matches; },
+        alCambiar: function (a) { pv.classList.toggle('en-primero', a === 0); pintarPuntos(a); revisarCarta(); },   // la ficha técnica solo vive en el primer slide
         tecladoActivo: function () {
           if (document.body.classList.contains('galeria-abierta')) { return false; }
           var r = pv.getBoundingClientRect();

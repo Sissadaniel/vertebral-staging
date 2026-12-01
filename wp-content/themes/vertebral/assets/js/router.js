@@ -132,6 +132,7 @@
     // recuerda dónde estabas (en un popstate la entrada actual ya es la de destino: no se toca)
     if (!opts.popstate) { try { history.replaceState(Object.assign({}, history.state, { y: window.scrollY }), '', location.href); } catch (e) { /* ignorar */ } }
     var anterior = principal(), tipoAnt = anterior ? tipoDe(anterior) : 'otra';
+    var urlAnt = location.href, listaAnt = !!(anterior && anterior.querySelector('.campo.en-lista'));
     try {
       var docP = pedir(url);
 
@@ -152,12 +153,21 @@
         }
         if (ia && ia.naturalWidth) { imagenElegida = { id: proyectoActualId, src: ia.currentSrc || ia.src, ar: ia.naturalWidth / ia.naturalHeight }; }   // la imagen de la galería que quedó a la vista
       }
-      var salida = origen ? Promise.resolve() : (anterior.classList.add('fuera'), espera(quieto ? 0 : 300));
+      // inicio ↔ proyectos (galería): el campo no se desvanece; el nuevo arranca en el mismo sitio y funde emblemas ↔ fotos
+      var campoAnt = anterior.querySelector('.campo:not(.en-lista)');
+      var destinoGaleria = /^\/proyectos\/?$/.test(rp(new URL(url, location.href).pathname));
+      var aCampo = /^\/?$/.test(rp(new URL(url, location.href).pathname)) || destinoGaleria;
+      var entreCampos = !!(campoAnt && !origen && aCampo);
+      // el fundido emblemas ↔ fotos empieza ya, al hacer clic, mientras se descarga la página; el cambio de DOM espera a que termine
+      var tFundido = (entreCampos && VTB.campo && VTB.campo.fundirA) ? VTB.campo.fundirA(!destinoGaleria) : 0;
+      var salida = entreCampos ? espera(tFundido) : origen ? Promise.resolve() : (anterior.classList.add('fuera'), espera(quieto ? 0 : 300));
       var doc = await Promise.all([docP, salida]).then(function (v) { return v[0]; });
 
       var nuevo = doc.querySelector('main.sitio-main');
       if (!nuevo) { throw new Error('sin main'); }
       var tipoNue = tipoDe(nuevo);
+      if (entreCampos && (tipoNue !== 'inicio' || !nuevo.querySelector('[data-campo]'))) { entreCampos = false; }
+      if (entreCampos && VTB.modoObjetoActivo) { VTB.cambioCampo = { deObjeto: VTB.modoObjetoActivo() }; }
 
       // 2 · El vuelo se prepara ANTES del cambio: la imagen ya cubre el sitio de la miniatura cuando el DOM cambia
       var vuelo = null;
@@ -170,19 +180,35 @@
       // al volver al inicio, la miniatura del proyecto pasa a mostrar la última imagen de la galería que se estaba viendo
       if (tipoNue === 'inicio' && imagenElegida) { VTB.fotoElegida = VTB.fotoElegida || {}; VTB.fotoElegida[imagenElegida.id] = { src: imagenElegida.src, ar: imagenElegida.ar }; }
       // «Vertebral» (la marca) y cualquier enlace al inicio sin parámetros abren el campo sin filtros; «atrás» conserva el que hubiera
-      VTB.reiniciarFiltro = tipoNue === 'inicio' && !opts.popstate && !/[?&](filtro|modo)=/.test(new URL(url, location.href).search);
+      VTB.reiniciarFiltro = tipoNue === 'inicio' && !opts.popstate && !opts.regreso && !entreCampos && !/[?&](filtro|modo)=/.test(new URL(url, location.href).search);
+      // «Regresar» de la ficha: se recuerda la última vista que no era un proyecto (de ficha en ficha se conserva la primera)
+      if (tipoNue === 'proyecto' && tipoAnt !== 'proyecto') { guardarOrigen({ url: urlAnt, lista: listaAnt }); }
 
       // 3 · CAMBIO DE DOM
       desmontar();
       var inyectado = document.importNode(nuevo, true);
-      if (!puedeVolar) { inyectado.classList.add('fuera'); }
+      if (!puedeVolar && !entreCampos) { inyectado.classList.add('fuera'); }
       anterior.replaceWith(inyectado);
       document.body.className = doc.body.className;
       document.title = doc.title;
       if (!opts.popstate && !opts.sinHistorial) { history.pushState({ vtb: 1 }, '', url); }
       // salto inmediato: con `scroll-behavior:smooth` en <html> la vista nueva se recorrería de abajo hacia arriba
       window.scrollTo({ top: opts.popstate && history.state && history.state.y && tipoNue !== 'proyecto' ? history.state.y : 0, left: 0, behavior: 'instant' });
+      // inicio ↔ proyectos: el campo viejo (ya pintado) se queda encima mientras las piezas nuevas se decodifican fuera del hilo principal,
+      // y luego se retira. Así no hay un cuadro en blanco ni una decodificación síncrona que congele el cursor.
+      var escenaVieja = entreCampos ? anterior.querySelector('[data-escena]') : null;
       montar(inyectado);
+      if (escenaVieja) {
+        var campoNue = inyectado.querySelector('[data-campo]'), escenaNue = campoNue && campoNue.querySelector('[data-escena]');
+        if (escenaNue) {
+          escenaVieja.removeAttribute('data-escena'); escenaVieja.setAttribute('aria-hidden', 'true');
+          escenaVieja.style.pointerEvents = 'none'; escenaVieja.style.zIndex = '1';
+          escenaNue.after(escenaVieja);
+          var imgsNue = [].slice.call(escenaNue.querySelectorAll('.campo-tile img'));
+          conLimite(Promise.all(imgsNue.map(function (im) { return im.decode ? im.decode().catch(function () {}) : Promise.resolve(); })), 700)
+            .then(function () { requestAnimationFrame(function () { escenaVieja.remove(); }); });
+        }
+      }
       anunciar(doc.title, inyectado);
       marcarMenu();
       if (VTB.medirCabecera) { VTB.medirCabecera(); }
@@ -221,17 +247,37 @@
   }
   VTB.navegar = navegar;
 
+  /* ───────── «Regresar» (ficha) ───────── */
+  function guardarOrigen(o) { VTB.origenFicha = o; try { sessionStorage.setItem('vtb-origen-ficha', JSON.stringify(o)); } catch (e) { /* sin almacenamiento */ } }
+  function leerOrigen() {
+    if (VTB.origenFicha) { return VTB.origenFicha; }
+    try { var o = JSON.parse(sessionStorage.getItem('vtb-origen-ficha') || 'null'); if (o && o.url) { return o; } } catch (e) { /* nada */ }
+    // carga directa de la ficha desde otra página del sitio (sin router): se usa la página de procedencia
+    try { var ref = document.referrer && new URL(document.referrer); if (ref && ref.origin === location.origin && !/^\/proyectos\/[^/]+\/?$/.test(rp(ref.pathname))) { return { url: ref.href, lista: false }; } } catch (e) { /* nada */ }
+    return null;
+  }
+  function regresar(a) {
+    var o = leerOrigen();
+    if (o && o.lista) { VTB.volverLista = true; }
+    navegar(o ? o.url : a.href, { regreso: true });
+  }
+
   /* ───────── Enlaces y botón «atrás» ───────── */
   document.addEventListener('click', function (e) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { return; }
     var a = e.target.closest && e.target.closest('a[href]');
     if (!enlaceInterno(a)) { return; }
     e.preventDefault();
+    if (a.hasAttribute('data-regresar')) { regresar(a); return; }
     var menuAbierto = a.closest('.wp-block-navigation__responsive-container.is-menu-open');   // un enlace del menú lo cierra
     if (menuAbierto) { var cerrar = menuAbierto.querySelector('.wp-block-navigation__responsive-container-close'); if (cerrar) { cerrar.click(); } }
     var opts = {};
     var tarjeta = a.closest('.pieza-enlace');
     if (tarjeta) { opts.imgOrigen = tarjeta.querySelector('img.base'); }     // listado → ficha: vuela la foto de la tarjeta
+    if (a.closest('[data-lista-fila]')) {                                      // Proyectos · Lista → ficha: vuela la foto grande de la derecha
+      var lf = document.querySelector('.lista-detalle.visible .lista-foto');
+      if (lf && lf.complete && lf.naturalWidth && a.classList.contains('activa')) { opts.imgOrigen = lf; }
+    }
     var obraParecida = a.closest('.tarjeta');                                // «Obra parecida» → otra ficha: mismo vuelo que del campo a un proyecto
     if (obraParecida && !opts.imgOrigen) { var im = obraParecida.querySelector('.tarjeta-img img'); if (im && im.complete && im.naturalWidth) { opts.imgOrigen = im; } }
     navegar(a.href, opts);

@@ -48,3 +48,26 @@
     if (abrir(a)) { e.preventDefault(); e.stopPropagation(); }
   }, true);
 })();
+
+/* Prensa · «siguiente»: la tira pequeña pasa al siguiente video (delegado: sigue funcionando tras las navegaciones del router) */
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-pr-siguiente]');
+  if (!b) { return; }
+  var items = [].slice.call(b.closest('[data-pr-mas]').querySelectorAll('.pr-mas-item'));
+  var i = items.findIndex(function (it) { return !it.hidden; });
+  items[i].hidden = true; items[(i + 1) % items.length].hidden = false;
+});
+
+/* Prensa · enlace a una noticia (/prensa/#noticia-ID, p. ej. desde una ficha o una URL antigua): se abre y se lleva a la vista */
+if (window.VTB && VTB.montar) {
+  VTB.montar.push(function (raiz) {
+    if (!raiz.querySelector || !raiz.querySelector('.pr-noticias')) { return; }
+    var t = setTimeout(function () {
+      var h = decodeURIComponent(location.hash.slice(1)); if (!h) { return; }
+      var el = document.getElementById(h); if (!el || !raiz.contains(el)) { return; }
+      if (el.tagName === 'DETAILS') { el.open = true; }
+      el.scrollIntoView({ block: 'start', behavior: 'instant' }); window.scrollBy(0, -100);
+    }, 60);
+    return function () { clearTimeout(t); };
+  });
+}

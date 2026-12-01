@@ -1,0 +1,87 @@
+/* ───────── Prensa (maqueta del cliente, 27 nov v2) ─────────
+   Escritorio ≥900 px: medidas tomadas de la maqueta a 1600 px de ancho (1 vw = 16 px).
+   Videos en zigzag a sangre (fila a: video izquierda + texto; b: título + texto + video derecha; c: video izquierda + título abajo
+   [+ tira pequeña con «siguiente» si hay más de 3 videos]) y «Featured»: portadas en filas de 5. Móvil: una columna. */
+.pr{display:flex;flex-direction:column;gap:40px;padding:24px 0 72px;color:var(--texto)}
+.pr-fila{display:flex;flex-direction:column;gap:18px}
+.pr-video{position:relative;display:block;overflow:hidden;background:var(--linea);aspect-ratio:16/9;color:inherit}
+.pr-img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .9s var(--salida,cubic-bezier(.16,1,.3,1))}
+a.pr-video:hover .pr-img{transform:scale(1.025)}
+/* botón de reproducir: círculo blanco translúcido, como en la maqueta */
+.pr-play{position:absolute;left:50%;top:50%;width:clamp(56px,6.4vw,124px);aspect-ratio:1;border-radius:50%;background:rgb(255 255 255 / .72);transform:translate(-50%,-50%);transition:transform .45s var(--salida,cubic-bezier(.16,1,.3,1)),background-color .3s ease}
+.pr-play::after{content:"";position:absolute;left:52%;top:50%;width:0;height:0;border-style:solid;border-width:.55em 0 .55em .95em;border-color:transparent transparent transparent rgb(0 0 0 / .55);transform:translate(-50%,-50%);font-size:clamp(9px,.85vw,16px);opacity:0;transition:opacity .3s ease}
+a.pr-video:hover .pr-play,a.pr-video:focus-visible .pr-play{transform:translate(-50%,-50%) scale(1.08);background:rgb(255 255 255 / .86)}
+a.pr-video:hover .pr-play::after,a.pr-video:focus-visible .pr-play::after{opacity:1}
+a.pr-video:focus-visible{outline:2px solid var(--acento-texto);outline-offset:3px}
+.pr-texto{padding:0 var(--gutter)}
+.pr-titulo{margin:0;display:flex;flex-direction:column;gap:.55em;font-family:var(--mono);font-weight:400;font-size:clamp(16px,1.25vw,24px);letter-spacing:.14em;line-height:1.3;text-transform:uppercase}
+.pr-parrafo{margin:1.6em 0 0;font-family:var(--cuerpo);font-size:clamp(13px,.84vw,16px);line-height:1.68;letter-spacing:.03em;max-width:46ch}
+.pr-mas{padding:0 var(--gutter)}
+.pr-mas-item{display:flex;flex-direction:column;gap:12px}
+.pr-mas-item[hidden]{display:none}
+.pr-siguiente{display:flex;align-items:center;gap:10px;margin:0 0 8px auto;padding:4px 0;background:none;border:0;font:inherit;font-family:var(--mono);font-size:clamp(12px,.85vw,16px);letter-spacing:.14em;color:var(--texto);cursor:pointer}
+.pr-siguiente:hover{color:var(--naranja)}
+.pr-siguiente svg{transition:transform .3s var(--salida,cubic-bezier(.16,1,.3,1))}
+.pr-siguiente:hover svg{transform:translateX(4px)}
+
+.pr-featured{padding:0 var(--gutter)}
+.pr-featured-t{margin:0 0 28px;font-family:var(--mono);font-weight:400;font-size:clamp(16px,1.25vw,24px);letter-spacing:.14em;text-transform:uppercase}
+.pr-portadas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:28px 20px}
+.pr-portada{display:block;width:100%;height:auto;aspect-ratio:237/311;object-fit:cover;background:var(--linea)}
+
+@media (min-width:900px){
+  .pr{gap:0;padding:4vw 0 6vw}
+  .pr-texto,.pr-mas{padding:0}
+  .pr-fila{display:grid;gap:0;align-items:end}
+  /* a · video a la izquierda (0–46 vw), texto desde 51.8 vw */
+  .pr-fila-a{grid-template-columns:46.1vw 5.7vw 23vw 1fr}
+  .pr-fila-a .pr-video{grid-column:1;grid-row:1}
+  .pr-fila-a .pr-texto{grid-column:3;grid-row:1;padding-bottom:2.6vw}
+  /* b · título en 20.5 vw, texto en 31.3 vw, video a la derecha (51.8–98 vw) */
+  .pr-fila-b{margin-top:1vw;grid-template-columns:20.5vw 29.4vw 1.9vw 46.25vw 1fr}
+  .pr-fila-b .pr-video{grid-column:4;grid-row:1}
+  .pr-fila-b .pr-texto{grid-column:2;grid-row:1;display:grid;grid-template-columns:10.8vw 18.6vw;align-items:end;padding-bottom:5.6vw}
+  .pr-fila-b .pr-titulo{grid-column:1;padding-bottom:.2em}
+  .pr-fila-b .pr-parrafo{grid-column:2;grid-row:1;margin:0}
+  /* c · video a la izquierda, título abajo desde 48 vw; tira pequeña (67.8–98.2 vw) con «siguiente» */
+  .pr-fila-c{margin-top:4.4vw;grid-template-columns:46.1vw 1.85vw 18.9vw 1fr 1.8vw}
+  .pr-fila-c .pr-video{grid-column:1;grid-row:1}
+  .pr-fila-c .pr-texto{grid-column:3;grid-row:1}
+  .pr-fila-c .pr-parrafo{max-width:none}
+  .pr-fila-c .pr-mas{grid-column:4;grid-row:1;align-self:end;margin-bottom:-1.85vw}
+  .pr-fila-c .pr-mas .pr-titulo{margin-top:.9vw}
+
+  .pr-featured{padding:4vw 4.9vw 0 5.5vw;position:relative}
+  .pr-featured-t{margin:0 0 3.5vw -3.1vw}
+  .pr-portadas{grid-template-columns:repeat(5,1fr);gap:4vw 3.9vw}
+}
+@media (prefers-reduced-motion:reduce){ .pr-img,.pr-play,.pr-siguiente svg{transition:none} }
+
+/* Noticias (antes en su propia página): una fila por noticia (fecha · título · +) que se despliega con su foto y su texto */
+.pr-noticias{padding:0 var(--gutter)}
+.pr-noticias-lista{display:flex;flex-direction:column}
+.pr-noticia summary{list-style:none;display:grid;grid-template-columns:76px 1fr 14px;align-items:baseline;gap:14px;padding:11px 0;cursor:pointer;color:rgb(0 0 0 / .5);transition:color .2s ease}
+.pr-noticia summary::-webkit-details-marker{display:none}
+.pr-noticia summary:hover,.pr-noticia[open] summary{color:#000}
+.pr-noticia summary:focus-visible{outline:2px solid var(--acento-texto);outline-offset:3px}
+.pr-noticia-fecha{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.pr-noticia-titulo{font-family:var(--mono);font-size:clamp(12px,.85vw,15px);letter-spacing:.1em;line-height:1.45;text-transform:uppercase}
+.pr-noticia-signo{position:relative;width:11px;height:11px;align-self:center}
+.pr-noticia-signo::before,.pr-noticia-signo::after{content:"";position:absolute;left:0;top:5px;width:11px;height:1px;background:currentColor;transition:transform .3s var(--salida,cubic-bezier(.16,1,.3,1))}
+.pr-noticia-signo::after{transform:rotate(90deg)}
+.pr-noticia[open] .pr-noticia-signo::after{transform:rotate(0)}
+.pr-noticia[open] .pr-noticia-signo{color:var(--naranja)}
+.pr-noticia-cuerpo{display:grid;gap:18px;padding:6px 0 30px}
+.pr-noticia-foto{margin:0}
+.pr-noticia-img{display:block;width:100%;height:auto}
+.pr-noticia-prosa{font-size:clamp(13px,.84vw,16px);line-height:1.68;letter-spacing:.03em;max-width:62ch}
+.pr-noticia[open] .pr-noticia-cuerpo{animation:pr-abre .4s var(--salida,cubic-bezier(.16,1,.3,1)) both}
+@keyframes pr-abre{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (min-width:900px){
+  .pr-noticias{padding:6vw 4.9vw 0 5.5vw}
+  .pr-noticias .pr-featured-t{margin:0 0 2.6vw -3.1vw}
+  .pr-noticia summary{grid-template-columns:10vw 1fr 14px;gap:2vw}
+  .pr-noticia-cuerpo{grid-template-columns:24vw minmax(0,46ch);gap:3vw;padding:.6vw 0 3vw 12vw}
+  .pr-noticia-cuerpo:not(:has(.pr-noticia-foto)){grid-template-columns:minmax(0,62ch)}
+}
+@media (prefers-reduced-motion:reduce){ .pr-noticia[open] .pr-noticia-cuerpo{animation:none} .pr-noticia-signo::before,.pr-noticia-signo::after{transition:none} }

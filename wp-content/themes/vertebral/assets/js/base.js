@@ -41,11 +41,10 @@ window.VTB.montar.push(function (raiz) {
   var sec = raiz.querySelector('[data-activos]');
   if (!sec) { return; }
   var lista = sec.querySelector('[data-activos-lista]');
-  var origen = Array.prototype.slice.call(raiz.querySelectorAll('.filtro[data-grupo][aria-pressed]'));
+  var origen = Array.prototype.slice.call(raiz.querySelectorAll('.filtro[data-grupo][aria-pressed]:not(.campo-rapido)'));
   var pintar = function () {
     var activos = origen.filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; });
     lista.textContent = '';
-    var barra = raiz.querySelector('[data-activos-barra]'); if (barra) { barra.textContent = ''; }
     activos.forEach(function (b) {
       var n = b.cloneNode(true); var c = n.querySelector('.filtro-n'); if (c) { c.remove(); }
       var nombre = n.textContent.trim();
@@ -56,13 +55,14 @@ window.VTB.montar.push(function (raiz) {
       p.firstChild.textContent = nombre;
       p.addEventListener('click', function () { b.click(); });
       lista.appendChild(p);
-      if (barra) { var p2 = p.cloneNode(true); p2.className = 'filtro-activo filtro-activo-barra'; p2.addEventListener('click', function () { b.click(); }); barra.appendChild(p2); }
     });
     sec.hidden = !activos.length;
-    var q = raiz.querySelector('[data-filtro-limpiar]'); if (q) { q.hidden = !activos.length; }
+    var bus = raiz.querySelector('[data-filtro-buscar]'), hayTexto = !!(bus && bus.value.trim());   // el buscador del cajón también cuenta para «Quitar filtros»
+    var q = raiz.querySelector('[data-filtro-limpiar]'); if (q) { q.hidden = !activos.length && !hayTexto; }
   };
   var mo = new MutationObserver(pintar);
   origen.forEach(function (b) { mo.observe(b, { attributes: true, attributeFilter: ['aria-pressed'] }); });
+  var busc = raiz.querySelector('[data-filtro-buscar]'); if (busc) { busc.addEventListener('input', pintar); }
   pintar();
   return function () { mo.disconnect(); };
 });
@@ -75,7 +75,7 @@ window.VTB.montar.push(function (raiz) {
   var dot = document.createElement('i'); pos.appendChild(dot);
   document.body.appendChild(pos);
   document.documentElement.classList.add('cursor-propio');
-  var SEL = 'a,button,input,select,textarea,label,summary,[role="button"],[role="switch"],[role="tab"],[data-full],.campo-tile,.pv-zona,.pv-seg,.campo-zoom';
+  var SEL = 'a,button,input,select,textarea,label,summary,[role="button"],[role="switch"],[role="tab"],[data-full],.campo-tile,.lista-foto,.pv-zona,.pv-seg,.campo-zoom';
   window.addEventListener('pointermove', function (e) {
     if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') { return; }
     pos.style.transform = 'translate3d(' + e.clientX + 'px,' + e.clientY + 'px,0)';
