@@ -12,8 +12,8 @@
   // Celdas grandes y sin contacto: la holgura entre celdas (STEP − TILE) debe superar el desplazamiento relativo máximo de dos vecinas
   // (2 × (JIT_POS + ONDA)) más lo que crece la celda en foco (×1.22, `--k` en campo.css). Si se agrandan TILE/JIT_POS/ONDA, subir STEP y revisar con la prueba de solapes (ver CLAUDE.md).
   var ESTRECHO = window.innerWidth < 720;
-  var TILE = ESTRECHO ? 345 : 480, HUECO_MAX = 1.25, HUECO_MIN = 0.75, COLS_MAX = 7;
-  var STEP = ESTRECHO ? 380 : 520;   // paso fijo entre celdas: ya no hay zoom
+  var TILE = ESTRECHO ? 262 : 340, HUECO_MAX = 1.25, HUECO_MIN = 0.75, COLS_MAX = 7;
+  var STEP = ESTRECHO ? 320 : 400;   // paso fijo entre celdas: ya no hay zoom
   var ZINICIO = 1;                               // tamaño fijo: el que tenía el campo al 100 %
   // true: las celdas muestran el emblema (inicio); false: la foto principal (Proyectos · Galería). Lo decide la página, no el visitante.
   var modoObjeto = true;
@@ -33,9 +33,9 @@
   var filtroGuardado = { tip: [], pais: [], ctx: [], kw: [], est: [] };
   var busqueda = '';                 // texto del buscador del cajón (normalizado: minúsculas, sin acentos); se suma al filtro
   var norma = function (t) { return (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };   // el filtro elegido sobrevive al ir a una ficha y volver
-  var JIT_POS = 24;                                    // amplitud del desplazamiento aleatorio de cada celda (px por eje)
+  var JIT_POS = 18;                                    // amplitud del desplazamiento aleatorio de cada celda (px por eje)
   var ONDA = 8; 
-  var JIT_X = 48, ONDA_X = 20, FASE_COL = 44;   // FASE_COL: desfase vertical propio de cada columna, para que las filas no se alineen entre columnas                         // el desplazamiento horizontal es mayor (a ambos lados); la holgura entre columnas lo absorbe
+  var JIT_X = JIT_POS, ONDA_X = ONDA, FASE_COL = 0;   // FASE_COL: desfase vertical propio de cada columna, para que las filas no se alineen entre columnas                         // el desplazamiento horizontal es mayor (a ambos lados); la holgura entre columnas lo absorbe
                                        // amplitud de una ondulación suave que rompe las filas y columnas rectas
   var ruido = function (c, r, sal) { var x = Math.sin(c * 127.1 + r * 311.7 + sal * 74.7) * 43758.5453; return x - Math.floor(x); };
   /* desplazamiento estable de la celda (c,r): azar propio + ondulación lenta; las imágenes no se giran ni se escalan */
@@ -91,10 +91,10 @@
        columnas de 2 y de 3 filas mezcladas. Todas ocupan el alto de la pantalla, así que las de 3 filas llevan celdas más pequeñas (paso = alto / filas,
        como mucho STEP) y por tanto son más estrechas. Los N proyectos se reparten a lo largo de las celdas en orden (cum(c) = celdas anteriores a la
        columna c), así que recorriendo hacia un lado aparecen todos, sin moverse en vertical. */
-    var PATRON = ESTRECHO ? [2, 3, 2, 2, 3, 2, 3, 2] : [3, 4, 3, 3, 4, 3, 4, 3], P = PATRON.length, PREF = [0];
+    var PATRON = ESTRECHO ? [2, 3, 2, 2, 3, 2, 3, 2] : [2, 3, 2, 2, 3, 2, 3, 2], P = PATRON.length, PREF = [0];
     PATRON.forEach(function (k) { PREF.push(PREF[PREF.length - 1] + k); });
     var S = PREF[P];                                          // celdas por periodo del patrón
-    var RATIO = TILE / STEP, HX = 0.88;   // HX: ancho de columna respecto al alto de celda: columnas más juntas en horizontal, imágenes más grandes que su hueco                                  // parte de la celda que ocupa la imagen: lo que queda es la holgura contra el contacto
+    var RATIO = TILE / STEP, HX = 1;   // HX: ancho de columna respecto al alto de celda: columnas más juntas en horizontal, imágenes más grandes que su hueco                                  // parte de la celda que ocupa la imagen: lo que queda es la holgura contra el contacto
     var geo = { 2: null, 3: null }, XP = [0], WP = 1, geoH = -1;
     var mod = function (a, m) { return ((a % m) + m) % m; };
     var kCol = function (c) { return PATRON[mod(c, P)]; };
@@ -107,7 +107,7 @@
     };
     var calcGeo = function () {
       [3, 4, 2].forEach(function (k) {
-        var paso = Math.min(H / k * 0.94, STEP);
+        var paso = Math.min(H / k, STEP);
         geo[k] = { paso: paso, tile: paso * RATIO, sc: paso / STEP, oy: (H - k * paso) / 2 };
       });
       XP = [0]; PATRON.forEach(function (k) { XP.push(XP[XP.length - 1] + geo[k].paso * HX); });
@@ -238,7 +238,7 @@
       if (!t) { return; }
       t.el.classList.add('foco');
       // la celda enfocada se pinta ×1,22: que el navegador elija con ese tamaño (en retina pasa de la de 480 a la de 768; no se vuelve a bajar)
-      if (t.img.dataset.sz && t.img.srcset) { t.img.sizes = Math.ceil(t.img.dataset.sz * 1.12) + 'px'; }
+      if (t.img.dataset.sz && t.img.srcset) { t.img.sizes = Math.ceil(t.img.dataset.sz * 1.22) + 'px'; }
     };
 
     /* ───────── Panel de control a la izquierda: muestra el proyecto bajo el cursor y se queda con el último ───────── */
