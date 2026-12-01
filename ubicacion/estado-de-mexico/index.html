@@ -53,10 +53,10 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 /*# sourceURL=/wp-includes/css/wp-block-template-skip-link.min.css */
 </style>
 <link rel='stylesheet' id='vertebral-base-css' href='https://sissadaniel.github.io/vertebral-staging/wp-content/themes/vertebral/assets/css/base.css?ver=1796144354' media='all' />
-<link rel='stylesheet' id='vertebral-sistema-css' href='https://sissadaniel.github.io/vertebral-staging/wp-content/themes/vertebral/assets/css/sistema.css?ver=1795459037' media='all' />
+<link rel='stylesheet' id='vertebral-sistema-css' href='https://sissadaniel.github.io/vertebral-staging/wp-content/themes/vertebral/assets/css/sistema.css?ver=1796148940' media='all' />
 <link rel='stylesheet' id='vertebral-ficha-css' href='https://sissadaniel.github.io/vertebral-staging/wp-content/themes/vertebral/assets/css/ficha.css?ver=1796146421' media='all' />
 <link rel='stylesheet' id='vertebral-listado-css' href='https://sissadaniel.github.io/vertebral-staging/wp-content/themes/vertebral/assets/css/listado.css?ver=1795057254' media='all' />
-<link rel='stylesheet' id='vertebral-campo-css' href='https://sissadaniel.github.io/vertebral-staging/wp-content/themes/vertebral/assets/css/campo.css?ver=1796145919' media='all' />
+<link rel='stylesheet' id='vertebral-campo-css' href='https://sissadaniel.github.io/vertebral-staging/wp-content/themes/vertebral/assets/css/campo.css?ver=1796163106' media='all' />
 <link rel='stylesheet' id='vertebral-nosotros-css' href='https://sissadaniel.github.io/vertebral-staging/wp-content/themes/vertebral/assets/css/nosotros.css?ver=1796141778' media='all' />
 <link rel='stylesheet' id='vertebral-prensa-css' href='https://sissadaniel.github.io/vertebral-staging/wp-content/themes/vertebral/assets/css/prensa.css?ver=1796143630' media='all' />
 <script id="wp-importmap" type="importmap">
@@ -108,7 +108,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 							<div class="wp-block-navigation__responsive-container-content" 
 				data-wp-watch="callbacks.focusFirstElement"
 			 id="modal-1-content">
-								<ul class="wp-block-navigation__container is-responsive items-justified-right nav-principal wp-block-navigation" aria-label="Principal"><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/vertebral-staging/proyectos/"><span class="wp-block-navigation-item__label">Proyectos</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/vertebral-staging/nosotros/"><span class="wp-block-navigation-item__label">Nosotros</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/vertebral-staging/prensa/"><span class="wp-block-navigation-item__label">Prensa</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/vertebral-staging/premios/"><span class="wp-block-navigation-item__label">Premios</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/vertebral-staging/contacto/"><span class="wp-block-navigation-item__label">Contacto</span></a></li></ul>
+								<ul class="wp-block-navigation__container is-responsive items-justified-right nav-principal wp-block-navigation" aria-label="Principal"><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/vertebral-staging/proyectos/"><span class="wp-block-navigation-item__label">Proyectos</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/vertebral-staging/nosotros/"><span class="wp-block-navigation-item__label">Nosotros</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/vertebral-staging/prensa/"><span class="wp-block-navigation-item__label">Prensa</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/vertebral-staging/contacto/"><span class="wp-block-navigation-item__label">Contacto</span></a></li></ul>
 								
 							</div>
 						</div>
@@ -127,7 +127,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 			</h1>
 			<button type="button" class="campo-filtro listado-abrir" data-filtros-abrir aria-expanded="false" aria-controls="listado-cajon">
 				<span>Filtrar</span><span class="campo-filtro-n" data-filtro-n hidden></span>
-				<img class="campo-filtro-sello" src="https://sissadaniel.github.io/vertebral-staging/wp-content/themes/vertebral/assets/marca/sello-naranja.webp" alt="" width="18" height="18" aria-hidden="true" decoding="async">
+				<svg class="vt-icono campo-filtro-icono" viewBox="0 -960 960 960" width="18" height="18" aria-hidden="true" focusable="false"><path d="M450-130v-220h60v80h320v60H510v80h-60Zm-320-80v-60h220v60H130Zm160-160v-80H130v-60h160v-80h60v220h-60Zm160-80v-60h380v60H450Zm160-160v-220h60v80h160v60H670v80h-60Zm-480-80v-60h380v60H130Z"/></svg>
 			</button>
 		</div>
 		<div class="listado-herramientas">
@@ -155,46 +155,53 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 				</div>
 				<div class="filtros-activos-lista" data-activos-lista></div>
 			</div>
-			<div class="filtro-grupo" role="group" aria-label="Tipología">
-				<span class="filtro-rotulo">Tipología</span>
-									<button type="button" class="etq filtro" data-grupo="tip" data-valor="residencial" aria-pressed="false">Residencial <span class="filtro-n">20</span></button>
-									<button type="button" class="etq filtro" data-grupo="tip" data-valor="comercial" aria-pressed="false">Comercial <span class="filtro-n">7</span></button>
-									<button type="button" class="etq filtro" data-grupo="tip" data-valor="pabellon" aria-pressed="false">Pabellón <span class="filtro-n">5</span></button>
-									<button type="button" class="etq filtro" data-grupo="tip" data-valor="espacio-publico" aria-pressed="false">Espacio Público <span class="filtro-n">4</span></button>
-									<button type="button" class="etq filtro" data-grupo="tip" data-valor="conceptual" aria-pressed="false">Conceptual <span class="filtro-n">3</span></button>
-									<button type="button" class="etq filtro" data-grupo="tip" data-valor="hospitalidad" aria-pressed="false">Hospitalidad <span class="filtro-n">2</span></button>
-									<button type="button" class="etq filtro" data-grupo="tip" data-valor="hotel" aria-pressed="false">Hotel <span class="filtro-n">2</span></button>
-									<button type="button" class="etq filtro" data-grupo="tip" data-valor="bar" aria-pressed="false">Bar <span class="filtro-n">1</span></button>
-									<button type="button" class="etq filtro" data-grupo="tip" data-valor="cultura" aria-pressed="false">Cultura <span class="filtro-n">1</span></button>
-									<button type="button" class="etq filtro" data-grupo="tip" data-valor="educacional" aria-pressed="false">Educacional <span class="filtro-n">1</span></button>
-									<button type="button" class="etq filtro" data-grupo="tip" data-valor="galeria" aria-pressed="false">Galería <span class="filtro-n">1</span></button>
-									<button type="button" class="etq filtro" data-grupo="tip" data-valor="puente" aria-pressed="false">Puente <span class="filtro-n">1</span></button>
-									<button type="button" class="etq filtro" data-grupo="tip" data-valor="restaurante" aria-pressed="false">Restaurante <span class="filtro-n">1</span></button>
-									<button type="button" class="etq filtro" data-grupo="tip" data-valor="uso-mixto" aria-pressed="false">Uso mixto <span class="filtro-n">1</span></button>
-							</div>
-			<div class="filtro-grupo" role="group" aria-label="País">
-				<span class="filtro-rotulo">País</span>
-									<button type="button" class="etq filtro" data-grupo="pais" data-valor="mexico" aria-pressed="false">México <span class="filtro-n">38</span></button>
-									<button type="button" class="etq filtro" data-grupo="pais" data-valor="alemania" aria-pressed="false">Alemania <span class="filtro-n">1</span></button>
-									<button type="button" class="etq filtro" data-grupo="pais" data-valor="china" aria-pressed="false">China <span class="filtro-n">1</span></button>
-									<button type="button" class="etq filtro" data-grupo="pais" data-valor="costa-rica" aria-pressed="false">Costa Rica <span class="filtro-n">1</span></button>
-									<button type="button" class="etq filtro" data-grupo="pais" data-valor="espana" aria-pressed="false">España <span class="filtro-n">1</span></button>
-									<button type="button" class="etq filtro" data-grupo="pais" data-valor="estados-unidos" aria-pressed="false">Estados Unidos <span class="filtro-n">1</span></button>
-									<button type="button" class="etq filtro" data-grupo="pais" data-valor="finlandia" aria-pressed="false">Finlandia <span class="filtro-n">1</span></button>
-							</div>
-						<div class="filtro-grupo" role="group" aria-label="Contexto">
-				<span class="filtro-rotulo">Contexto</span>
-									<button type="button" class="etq filtro" data-grupo="ctx" data-valor="urbano" aria-pressed="false">Urbano <span class="filtro-n">28</span></button>
-									<button type="button" class="etq filtro" data-grupo="ctx" data-valor="costa" aria-pressed="false">Costa <span class="filtro-n">12</span></button>
-									<button type="button" class="etq filtro" data-grupo="ctx" data-valor="jardin" aria-pressed="false">Jardín <span class="filtro-n">9</span></button>
-									<button type="button" class="etq filtro" data-grupo="ctx" data-valor="interior" aria-pressed="false">Interior <span class="filtro-n">8</span></button>
-									<button type="button" class="etq filtro" data-grupo="ctx" data-valor="bosque" aria-pressed="false">Bosque <span class="filtro-n">6</span></button>
-									<button type="button" class="etq filtro" data-grupo="ctx" data-valor="selva" aria-pressed="false">Selva <span class="filtro-n">6</span></button>
-									<button type="button" class="etq filtro" data-grupo="ctx" data-valor="desierto" aria-pressed="false">Desierto <span class="filtro-n">4</span></button>
-									<button type="button" class="etq filtro" data-grupo="ctx" data-valor="montana" aria-pressed="false">Montaña <span class="filtro-n">2</span></button>
-									<button type="button" class="etq filtro" data-grupo="ctx" data-valor="ribera" aria-pressed="false">Ribera <span class="filtro-n">2</span></button>
-							</div>
-								</div>
+					<div class="filtro-grupo" role="group" aria-label="Tipología">
+			<span class="filtro-rotulo">Tipología</span>
+							<button type="button" class="etq filtro" data-grupo="tip" data-valor="residencial" aria-pressed="false">Residencial</button>
+							<button type="button" class="etq filtro" data-grupo="tip" data-valor="comercial" aria-pressed="false">Comercial</button>
+							<button type="button" class="etq filtro" data-grupo="tip" data-valor="pabellon" aria-pressed="false">Pabellón</button>
+							<button type="button" class="etq filtro" data-grupo="tip" data-valor="espacio-publico" aria-pressed="false">Espacio Público</button>
+							<button type="button" class="etq filtro" data-grupo="tip" data-valor="conceptual" aria-pressed="false">Conceptual</button>
+							<button type="button" class="etq filtro" data-grupo="tip" data-valor="hospitalidad" aria-pressed="false">Hospitalidad</button>
+							<button type="button" class="etq filtro" data-grupo="tip" data-valor="hotel" aria-pressed="false">Hotel</button>
+							<button type="button" class="etq filtro" data-grupo="tip" data-valor="bar" aria-pressed="false">Bar</button>
+							<button type="button" class="etq filtro" data-grupo="tip" data-valor="cultura" aria-pressed="false">Cultura</button>
+							<button type="button" class="etq filtro" data-grupo="tip" data-valor="educacional" aria-pressed="false">Educacional</button>
+							<button type="button" class="etq filtro" data-grupo="tip" data-valor="galeria" aria-pressed="false">Galería</button>
+							<button type="button" class="etq filtro" data-grupo="tip" data-valor="puente" aria-pressed="false">Puente</button>
+							<button type="button" class="etq filtro" data-grupo="tip" data-valor="restaurante" aria-pressed="false">Restaurante</button>
+							<button type="button" class="etq filtro" data-grupo="tip" data-valor="uso-mixto" aria-pressed="false">Uso mixto</button>
+					</div>
+			<div class="filtro-grupo" role="group" aria-label="Contexto">
+			<span class="filtro-rotulo">Contexto</span>
+							<button type="button" class="etq filtro" data-grupo="ctx" data-valor="urbano" aria-pressed="false">Urbano</button>
+							<button type="button" class="etq filtro" data-grupo="ctx" data-valor="costa" aria-pressed="false">Costa</button>
+							<button type="button" class="etq filtro" data-grupo="ctx" data-valor="jardin" aria-pressed="false">Jardín</button>
+							<button type="button" class="etq filtro" data-grupo="ctx" data-valor="interior" aria-pressed="false">Interior</button>
+							<button type="button" class="etq filtro" data-grupo="ctx" data-valor="bosque" aria-pressed="false">Bosque</button>
+							<button type="button" class="etq filtro" data-grupo="ctx" data-valor="selva" aria-pressed="false">Selva</button>
+							<button type="button" class="etq filtro" data-grupo="ctx" data-valor="desierto" aria-pressed="false">Desierto</button>
+							<button type="button" class="etq filtro" data-grupo="ctx" data-valor="montana" aria-pressed="false">Montaña</button>
+							<button type="button" class="etq filtro" data-grupo="ctx" data-valor="ribera" aria-pressed="false">Ribera</button>
+					</div>
+			<div class="filtro-grupo" role="group" aria-label="Status">
+			<span class="filtro-rotulo">Status</span>
+							<button type="button" class="etq filtro" data-grupo="est" data-valor="construido" aria-pressed="false">Construido / en obra</button>
+							<button type="button" class="etq filtro" data-grupo="est" data-valor="propuesta" aria-pressed="false">Propuesta</button>
+							<button type="button" class="etq filtro" data-grupo="est" data-valor="competencia" aria-pressed="false">Competencia</button>
+							<button type="button" class="etq filtro" data-grupo="est" data-valor="conceptual" aria-pressed="false">Conceptual</button>
+					</div>
+			<div class="filtro-grupo" role="group" aria-label="Tags">
+			<span class="filtro-rotulo">Tags</span>
+							<button type="button" class="etq filtro" data-grupo="kw" data-valor="mexico" aria-pressed="false">#méxico</button>
+							<button type="button" class="etq filtro" data-grupo="kw" data-valor="alemania" aria-pressed="false">#alemania</button>
+							<button type="button" class="etq filtro" data-grupo="kw" data-valor="china" aria-pressed="false">#china</button>
+							<button type="button" class="etq filtro" data-grupo="kw" data-valor="costa-rica" aria-pressed="false">#costa rica</button>
+							<button type="button" class="etq filtro" data-grupo="kw" data-valor="espana" aria-pressed="false">#españa</button>
+							<button type="button" class="etq filtro" data-grupo="kw" data-valor="estados-unidos" aria-pressed="false">#estados unidos</button>
+							<button type="button" class="etq filtro" data-grupo="kw" data-valor="finlandia" aria-pressed="false">#finlandia</button>
+					</div>
+			</div>
 		<footer class="campo-cajon-pie">
 			<button type="button" class="filtros-quitar" data-filtro-limpiar hidden>Quitar filtros</button>
 			<p class="campo-cajon-cuenta" aria-live="polite" hidden><span data-cuenta-cajon>46</span> proyectos visibles</p>
@@ -202,7 +209,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 	</aside>
 
 	<ul class="lista-proyectos" data-lista>
-					<li class="fila" data-id="147" data-nombre="Agua Blanca" data-anio="2023" data-tip="residencial" data-pais="mexico" data-ctx="selva" data-kw="" data-busca="Agua Blanca Residencial Selva  México 2023">
+					<li class="fila" data-id="147" data-nombre="Agua Blanca" data-anio="2023" data-tip="residencial" data-pais="mexico" data-est="construido" data-ctx="selva" data-kw="mexico" data-busca="Agua Blanca Residencial Selva México México 2023">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/agua-blanca/">
 					<span class="fila-nombre">Agua Blanca</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -214,7 +221,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="683" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/agua-blanca-principal-768x512.webp" class="base" alt="Fotografía principal de Agua Blanca" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/agua-blanca-principal-768x512.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/agua-blanca-principal-300x200.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/agua-blanca-principal-768x512.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/agua-blanca-principal-480x320.webp 480w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/agua-blanca-principal-768x512.webp 1536w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="135" data-nombre="% Arabica Condesa" data-anio="2024" data-tip="comercial" data-pais="mexico" data-ctx="urbano" data-kw="" data-busca="% Arabica Condesa Comercial Urbano  México 2024">
+					<li class="fila" data-id="135" data-nombre="% Arabica Condesa" data-anio="2024" data-tip="comercial" data-pais="mexico" data-est="construido" data-ctx="urbano" data-kw="mexico" data-busca="% Arabica Condesa Comercial Urbano México México 2024">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/arabica-condesa/">
 					<span class="fila-nombre">% Arabica Condesa</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -226,7 +233,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="656" height="1024" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/arabica-condesa-principal-656x1024.webp" class="base" alt="Fotografía principal de % Arabica Condesa" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/arabica-condesa-principal-656x1024.webp 656w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/arabica-condesa-principal-192x300.webp 192w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/arabica-condesa-principal-768x1198.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/arabica-condesa-principal-768x1198.webp 1026w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/arabica-condesa-principal-308x480.webp 308w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/arabica-condesa-principal-768x1198.webp 1282w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="131" data-nombre="% Arabica Xi&#8217;an" data-anio="2022" data-tip="comercial" data-pais="china" data-ctx="interior urbano" data-kw="" data-busca="% Arabica Xi&#8217;an Comercial Interior Urbano  China 2022">
+					<li class="fila" data-id="131" data-nombre="% Arabica Xi&#8217;an" data-anio="2022" data-tip="comercial" data-pais="china" data-est="construido" data-ctx="interior urbano" data-kw="china" data-busca="% Arabica Xi&#8217;an Comercial Interior Urbano China China 2022">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/arabica-xian/">
 					<span class="fila-nombre">% Arabica Xi&#8217;an</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -238,7 +245,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="683" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/arabica-xian-principal-768x513.webp" class="base" alt="Fotografía principal de % Arabica Xi&#8217;an" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/arabica-xian-principal-768x513.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/arabica-xian-principal-300x200.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/arabica-xian-principal-768x513.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/arabica-xian-principal-768x513.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/arabica-xian-principal-480x320.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="139" data-nombre="Cabo Real Surf" data-anio="2025" data-tip="residencial" data-pais="mexico" data-ctx="costa desierto" data-kw="" data-busca="Cabo Real Surf Residencial Costa Desierto  México 2025">
+					<li class="fila" data-id="139" data-nombre="Cabo Real Surf" data-anio="2025" data-tip="residencial" data-pais="mexico" data-est="construido" data-ctx="costa desierto" data-kw="mexico" data-busca="Cabo Real Surf Residencial Costa Desierto México México 2025">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/cabo-real-surf/">
 					<span class="fila-nombre">Cabo Real Surf</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -250,7 +257,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="682" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/cabo-real-surf-principal-768x512.webp" class="base" alt="Fotografía principal de Cabo Real Surf" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/cabo-real-surf-principal-768x512.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/cabo-real-surf-principal-300x200.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/cabo-real-surf-principal-768x512.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/cabo-real-surf-principal-768x512.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/cabo-real-surf-principal-480x320.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="154" data-nombre="Campeche 11" data-anio="2023" data-tip="residencial" data-pais="mexico" data-ctx="urbano" data-kw="" data-busca="Campeche 11 Residencial Urbano  México 2023">
+					<li class="fila" data-id="154" data-nombre="Campeche 11" data-anio="2023" data-tip="residencial" data-pais="mexico" data-est="construido" data-ctx="urbano" data-kw="mexico" data-busca="Campeche 11 Residencial Urbano México México 2023">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/campeche-11/">
 					<span class="fila-nombre">Campeche 11</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -262,7 +269,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="791" height="1024" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/campeche-11-principal-768x994.webp" class="base" alt="Fotografía principal de Campeche 11" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/campeche-11-principal-768x994.webp 791w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/campeche-11-principal-232x300.webp 232w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/campeche-11-principal-768x994.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/campeche-11-principal-768x994.webp 1236w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/campeche-11-principal-371x480.webp 371w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/campeche-11-principal-768x994.webp 1545w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="152" data-nombre="Casa Burbuja" data-anio="2018" data-tip="conceptual residencial" data-pais="" data-ctx="costa" data-kw="" data-busca="Casa Burbuja Conceptual, Residencial Costa   2018">
+					<li class="fila" data-id="152" data-nombre="Casa Burbuja" data-anio="2018" data-tip="conceptual residencial" data-pais="" data-est="conceptual" data-ctx="costa" data-kw="" data-busca="Casa Burbuja Conceptual, Residencial Costa   2018">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/casa-burbuja/">
 					<span class="fila-nombre">Casa Burbuja</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -274,7 +281,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="477" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-burbuja-principal-768x358.webp" class="base" alt="Fotografía principal de Casa Burbuja" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-burbuja-principal-768x358.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-burbuja-principal-300x140.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-burbuja-principal-768x358.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-burbuja-principal-768x358.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-burbuja-principal-480x224.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="138" data-nombre="Casa Camaleón" data-anio="2025" data-tip="residencial" data-pais="mexico" data-ctx="urbano" data-kw="" data-busca="Casa Camaleón Residencial Urbano  México 2025">
+					<li class="fila" data-id="138" data-nombre="Casa Camaleón" data-anio="2025" data-tip="residencial" data-pais="mexico" data-est="construido" data-ctx="urbano" data-kw="mexico" data-busca="Casa Camaleón Residencial Urbano México México 2025">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/casa-camaleon/">
 					<span class="fila-nombre">Casa Camaleón</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -286,7 +293,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="819" height="1024" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-camaleon-principal-768x960.webp" class="base" alt="Fotografía principal de Casa Camaleón" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-camaleon-principal-768x960.webp 819w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-camaleon-principal-240x300.webp 240w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-camaleon-principal-768x960.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-camaleon-principal-768x960.webp 1280w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-camaleon-principal-384x480.webp 384w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-camaleon-principal-768x960.webp 1600w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="148" data-nombre="Casa Canáan" data-anio="2023" data-tip="residencial" data-pais="costa-rica" data-ctx="montana" data-kw="" data-busca="Casa Canáan Residencial Montaña  Costa Rica 2023">
+					<li class="fila" data-id="148" data-nombre="Casa Canáan" data-anio="2023" data-tip="residencial" data-pais="costa-rica" data-est="construido" data-ctx="montana" data-kw="costa-rica" data-busca="Casa Canáan Residencial Montaña Costa Rica Costa Rica 2023">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/casa-canaan/">
 					<span class="fila-nombre">Casa Canáan</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -298,7 +305,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="683" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-canaan-principal-768x512.webp" class="base" alt="Fotografía principal de Casa Canáan" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-canaan-principal-768x512.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-canaan-principal-300x200.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-canaan-principal-768x512.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-canaan-principal-480x320.webp 480w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-canaan-principal-768x512.webp 1536w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="120" data-nombre="Casa Erasto" data-anio="2019" data-tip="residencial" data-pais="mexico" data-ctx="jardin urbano" data-kw="" data-busca="Casa Erasto Residencial Jardín Urbano  México 2019">
+					<li class="fila" data-id="120" data-nombre="Casa Erasto" data-anio="2019" data-tip="residencial" data-pais="mexico" data-est="construido" data-ctx="jardin urbano" data-kw="mexico" data-busca="Casa Erasto Residencial Jardín Urbano México México 2019">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/casa-erasto/">
 					<span class="fila-nombre">Casa Erasto</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -310,7 +317,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="895" height="1024" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-erasto-principal-768x879.webp" class="base" alt="Fotografía principal de Casa Erasto" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-erasto-principal-768x879.webp 895w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-erasto-principal-262x300.webp 262w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-erasto-principal-768x879.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-erasto-principal-420x480.webp 420w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-erasto-principal-768x879.webp 1236w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="122" data-nombre="Casa Escalera" data-anio="2021" data-tip="residencial" data-pais="mexico" data-ctx="bosque" data-kw="" data-busca="Casa Escalera Residencial Bosque  México 2021">
+					<li class="fila" data-id="122" data-nombre="Casa Escalera" data-anio="2021" data-tip="residencial" data-pais="mexico" data-est="construido" data-ctx="bosque" data-kw="mexico" data-busca="Casa Escalera Residencial Bosque México México 2021">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/casa-escalera/">
 					<span class="fila-nombre">Casa Escalera</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -322,7 +329,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="684" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-escalera-principal-768x513.webp" class="base" alt="Fotografía principal de Casa Escalera" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-escalera-principal-768x513.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-escalera-principal-300x200.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-escalera-principal-768x513.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-escalera-principal-768x513.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-escalera-principal-480x320.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="123" data-nombre="Casa La Vista" data-anio="2025" data-tip="residencial" data-pais="mexico" data-ctx="costa desierto" data-kw="" data-busca="Casa La Vista Residencial Costa Desierto  México 2025">
+					<li class="fila" data-id="123" data-nombre="Casa La Vista" data-anio="2025" data-tip="residencial" data-pais="mexico" data-est="construido" data-ctx="costa desierto" data-kw="mexico" data-busca="Casa La Vista Residencial Costa Desierto México México 2025">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/casa-la-vista/">
 					<span class="fila-nombre">Casa La Vista</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -334,7 +341,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="576" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-la-vista-principal-768x432.webp" class="base" alt="Fotografía principal de Casa La Vista" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-la-vista-principal-768x432.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-la-vista-principal-300x169.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-la-vista-principal-768x432.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-la-vista-principal-768x432.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-la-vista-principal-480x270.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="121" data-nombre="Casa Ohana" data-anio="2023" data-tip="residencial" data-pais="mexico" data-ctx="costa selva" data-kw="" data-busca="Casa Ohana Residencial Costa Selva  México 2023">
+					<li class="fila" data-id="121" data-nombre="Casa Ohana" data-anio="2023" data-tip="residencial" data-pais="mexico" data-est="construido" data-ctx="costa selva" data-kw="mexico" data-busca="Casa Ohana Residencial Costa Selva México México 2023">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/casa-ohana/">
 					<span class="fila-nombre">Casa Ohana</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -346,7 +353,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="683" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-ohana-principal-768x512.webp" class="base" alt="Fotografía principal de Casa Ohana" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-ohana-principal-768x512.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-ohana-principal-300x200.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-ohana-principal-768x512.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-ohana-principal-480x320.webp 480w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-ohana-principal-768x512.webp 1440w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="125" data-nombre="Casa Tenue" data-anio="2024" data-tip="hospitalidad" data-pais="mexico" data-ctx="interior urbano" data-kw="" data-busca="Casa Tenue Hospitalidad Interior Urbano  México 2024">
+					<li class="fila" data-id="125" data-nombre="Casa Tenue" data-anio="2024" data-tip="hospitalidad" data-pais="mexico" data-est="construido" data-ctx="interior urbano" data-kw="mexico" data-busca="Casa Tenue Hospitalidad Interior Urbano México México 2024">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/casa-tenue/">
 					<span class="fila-nombre">Casa Tenue</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -358,7 +365,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="682" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-tenue-principal-768x512.webp" class="base" alt="Fotografía principal de Casa Tenue" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-tenue-principal-768x512.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-tenue-principal-300x200.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-tenue-principal-768x512.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-tenue-principal-768x512.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/casa-tenue-principal-480x320.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="136" data-nombre="Centro de Cultura Ambiental Chapultepec" data-anio="2020" data-tip="espacio-publico" data-pais="mexico" data-ctx="bosque jardin urbano" data-kw="" data-busca="Centro de Cultura Ambiental Chapultepec Espacio Público Bosque Jardín Urbano  México 2020">
+					<li class="fila" data-id="136" data-nombre="Centro de Cultura Ambiental Chapultepec" data-anio="2020" data-tip="espacio-publico" data-pais="mexico" data-est="construido" data-ctx="bosque jardin urbano" data-kw="mexico" data-busca="Centro de Cultura Ambiental Chapultepec Espacio Público Bosque Jardín Urbano México México 2020">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/centro-de-cultura-ambiental-chapultepec/">
 					<span class="fila-nombre">Centro de Cultura Ambiental Chapultepec</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -370,7 +377,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="576" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/centro-de-cultura-ambiental-chapultepec-principal-768x432.webp" class="base" alt="Fotografía principal de Centro de Cultura Ambiental Chapultepec" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/centro-de-cultura-ambiental-chapultepec-principal-768x432.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/centro-de-cultura-ambiental-chapultepec-principal-300x169.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/centro-de-cultura-ambiental-chapultepec-principal-768x432.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/centro-de-cultura-ambiental-chapultepec-principal-768x432.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/centro-de-cultura-ambiental-chapultepec-principal-480x270.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="124" data-nombre="Chapultepec 230" data-anio="2023" data-tip="comercial residencial" data-pais="mexico" data-ctx="urbano" data-kw="" data-busca="Chapultepec 230 Comercial, Residencial Urbano  México 2023">
+					<li class="fila" data-id="124" data-nombre="Chapultepec 230" data-anio="2023" data-tip="comercial residencial" data-pais="mexico" data-est="construido" data-ctx="urbano" data-kw="mexico" data-busca="Chapultepec 230 Comercial, Residencial Urbano México México 2023">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/chapultepec-230/">
 					<span class="fila-nombre">Chapultepec 230</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -382,7 +389,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="682" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/chapultepec-230-principal-768x512.webp" class="base" alt="Fotografía principal de Chapultepec 230" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/chapultepec-230-principal-768x512.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/chapultepec-230-principal-300x200.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/chapultepec-230-principal-768x512.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/chapultepec-230-principal-768x512.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/chapultepec-230-principal-480x320.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="130" data-nombre="Chiapas 168" data-anio="2019" data-tip="residencial" data-pais="mexico" data-ctx="urbano" data-kw="" data-busca="Chiapas 168 Residencial Urbano  México 2019">
+					<li class="fila" data-id="130" data-nombre="Chiapas 168" data-anio="2019" data-tip="residencial" data-pais="mexico" data-est="construido" data-ctx="urbano" data-kw="mexico" data-busca="Chiapas 168 Residencial Urbano México México 2019">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/chiapas-168/">
 					<span class="fila-nombre">Chiapas 168</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -394,7 +401,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="682" height="1024" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/chiapas-168-principal-682x1024.webp" class="base" alt="Fotografía principal de Chiapas 168" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/chiapas-168-principal-682x1024.webp 682w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/chiapas-168-principal-200x300.webp 200w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/chiapas-168-principal-768x1152.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/chiapas-168-principal-768x1152.webp 1066w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/chiapas-168-principal-320x480.webp 320w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/chiapas-168-principal-768x1152.webp 1333w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="153" data-nombre="Ciempiés" data-anio="2020" data-tip="residencial" data-pais="mexico" data-ctx="selva" data-kw="" data-busca="Ciempiés Residencial Selva  México 2020">
+					<li class="fila" data-id="153" data-nombre="Ciempiés" data-anio="2020" data-tip="residencial" data-pais="mexico" data-est="construido" data-ctx="selva" data-kw="mexico" data-busca="Ciempiés Residencial Selva México México 2020">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/ciempies/">
 					<span class="fila-nombre">Ciempiés</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -406,7 +413,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="819" height="1024" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/ciempies-principal-768x960.webp" class="base" alt="Fotografía principal de Ciempiés" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/ciempies-principal-768x960.webp 819w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/ciempies-principal-240x300.webp 240w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/ciempies-principal-768x960.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/ciempies-principal-768x960.webp 1280w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/ciempies-principal-384x480.webp 384w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/ciempies-principal-768x960.webp 1600w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="143" data-nombre="Costa Alegre" data-anio="2023" data-tip="residencial" data-pais="mexico" data-ctx="costa" data-kw="" data-busca="Costa Alegre Residencial Costa  México 2023">
+					<li class="fila" data-id="143" data-nombre="Costa Alegre" data-anio="2023" data-tip="residencial" data-pais="mexico" data-est="construido" data-ctx="costa" data-kw="mexico" data-busca="Costa Alegre Residencial Costa México México 2023">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/costa-alegre/">
 					<span class="fila-nombre">Costa Alegre</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -418,7 +425,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="448" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/costa-alegre-principal-768x336.webp" class="base" alt="Fotografía principal de Costa Alegre" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/costa-alegre-principal-768x336.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/costa-alegre-principal-300x131.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/costa-alegre-principal-768x336.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/costa-alegre-principal-768x336.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/costa-alegre-principal-480x210.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="159" data-nombre="Design House 2018" data-anio="2018" data-tip="pabellon" data-pais="mexico" data-ctx="jardin urbano" data-kw="" data-busca="Design House 2018 Pabellón Jardín Urbano  México 2018">
+					<li class="fila" data-id="159" data-nombre="Design House 2018" data-anio="2018" data-tip="pabellon" data-pais="mexico" data-est="construido" data-ctx="jardin urbano" data-kw="mexico" data-busca="Design House 2018 Pabellón Jardín Urbano México México 2018">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/design-house-2018/">
 					<span class="fila-nombre">Design House 2018</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -430,7 +437,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="682" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/design-house-2018-principal-768x512.webp" class="base" alt="Fotografía principal de Design House 2018" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/design-house-2018-principal-768x512.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/design-house-2018-principal-300x200.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/design-house-2018-principal-768x512.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/design-house-2018-principal-480x320.webp 480w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/design-house-2018-principal-768x512.webp 1181w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="137" data-nombre="East Cape" data-anio="2023" data-tip="uso-mixto" data-pais="mexico" data-ctx="costa desierto" data-kw="" data-busca="East Cape Uso mixto Costa Desierto  México 2023">
+					<li class="fila" data-id="137" data-nombre="East Cape" data-anio="2023" data-tip="uso-mixto" data-pais="mexico" data-est="construido" data-ctx="costa desierto" data-kw="mexico" data-busca="East Cape Uso mixto Costa Desierto México México 2023">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/east-cape/">
 					<span class="fila-nombre">East Cape</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -442,7 +449,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="576" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/east-cape-principal-768x432.webp" class="base" alt="Fotografía principal de East Cape" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/east-cape-principal-768x432.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/east-cape-principal-300x169.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/east-cape-principal-768x432.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/east-cape-principal-768x432.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/east-cape-principal-480x270.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="126" data-nombre="El Terreno" data-anio="2021" data-tip="comercial educacional" data-pais="mexico" data-ctx="jardin urbano" data-kw="" data-busca="El Terreno Comercial, Educacional Jardín Urbano  México 2021">
+					<li class="fila" data-id="126" data-nombre="El Terreno" data-anio="2021" data-tip="comercial educacional" data-pais="mexico" data-est="construido" data-ctx="jardin urbano" data-kw="mexico" data-busca="El Terreno Comercial, Educacional Jardín Urbano México México 2021">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/el-terreno/">
 					<span class="fila-nombre">El Terreno</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -454,7 +461,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="682" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/el-terreno-principal-768x512.webp" class="base" alt="Fotografía principal de El Terreno" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/el-terreno-principal-768x512.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/el-terreno-principal-300x200.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/el-terreno-principal-768x512.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/el-terreno-principal-768x512.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/el-terreno-principal-480x320.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="127" data-nombre="Grafo" data-anio="2023" data-tip="pabellon" data-pais="mexico" data-ctx="urbano" data-kw="" data-busca="Grafo Pabellón Urbano  México 2023">
+					<li class="fila" data-id="127" data-nombre="Grafo" data-anio="2023" data-tip="pabellon" data-pais="mexico" data-est="construido" data-ctx="urbano" data-kw="mexico" data-busca="Grafo Pabellón Urbano México México 2023">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/grafo/">
 					<span class="fila-nombre">Grafo</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -466,7 +473,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="576" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/grafo-principal-768x432.webp" class="base" alt="Fotografía principal de Grafo" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/grafo-principal-768x432.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/grafo-principal-300x169.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/grafo-principal-768x432.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/grafo-principal-768x432.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/grafo-principal-480x270.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="146" data-nombre="Hotel San Vicente" data-anio="2023" data-tip="hotel" data-pais="mexico" data-ctx="costa selva" data-kw="" data-busca="Hotel San Vicente Hotel Costa Selva  México 2023">
+					<li class="fila" data-id="146" data-nombre="Hotel San Vicente" data-anio="2023" data-tip="hotel" data-pais="mexico" data-est="construido" data-ctx="costa selva" data-kw="mexico" data-busca="Hotel San Vicente Hotel Costa Selva México México 2023">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/hotel-san-vicente/">
 					<span class="fila-nombre">Hotel San Vicente</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -478,7 +485,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="576" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/hotel-san-vicente-principal-768x432.webp" class="base" alt="Fotografía principal de Hotel San Vicente" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/hotel-san-vicente-principal-768x432.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/hotel-san-vicente-principal-300x169.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/hotel-san-vicente-principal-768x432.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/hotel-san-vicente-principal-768x432.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/hotel-san-vicente-principal-480x270.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="141" data-nombre="Ichou" data-anio="2024" data-tip="conceptual" data-pais="" data-ctx="bosque" data-kw="" data-busca="Ichou Conceptual Bosque   2024">
+					<li class="fila" data-id="141" data-nombre="Ichou" data-anio="2024" data-tip="conceptual" data-pais="" data-est="conceptual" data-ctx="bosque" data-kw="" data-busca="Ichou Conceptual Bosque   2024">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/ichou/">
 					<span class="fila-nombre">Ichou</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -490,7 +497,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="423" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/ichou-principal-768x318.webp" class="base" alt="Fotografía principal de Ichou" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/ichou-principal-768x318.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/ichou-principal-300x124.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/ichou-principal-768x318.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/ichou-principal-768x318.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/ichou-principal-480x198.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="142" data-nombre="Jardín Escénico Chapultepec" data-anio="2021" data-tip="espacio-publico" data-pais="mexico" data-ctx="bosque jardin urbano" data-kw="" data-busca="Jardín Escénico Chapultepec Espacio Público Bosque Jardín Urbano  México 2021">
+					<li class="fila" data-id="142" data-nombre="Jardín Escénico Chapultepec" data-anio="2021" data-tip="espacio-publico" data-pais="mexico" data-est="construido" data-ctx="bosque jardin urbano" data-kw="mexico" data-busca="Jardín Escénico Chapultepec Espacio Público Bosque Jardín Urbano México México 2021">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/jardin-escenico-chapultepec/">
 					<span class="fila-nombre">Jardín Escénico Chapultepec</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -502,7 +509,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="630" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/jardin-escenico-chapultepec-principal-768x472.webp" class="base" alt="Fotografía principal de Jardín Escénico Chapultepec" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/jardin-escenico-chapultepec-principal-768x472.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/jardin-escenico-chapultepec-principal-300x185.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/jardin-escenico-chapultepec-principal-768x472.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/jardin-escenico-chapultepec-principal-768x472.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/jardin-escenico-chapultepec-principal-480x295.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="157" data-nombre="La Negra" data-anio="2023" data-tip="comercial" data-pais="mexico" data-ctx="costa selva" data-kw="" data-busca="La Negra Comercial Costa Selva  México 2023">
+					<li class="fila" data-id="157" data-nombre="La Negra" data-anio="2023" data-tip="comercial" data-pais="mexico" data-est="construido" data-ctx="costa selva" data-kw="mexico" data-busca="La Negra Comercial Costa Selva México México 2023">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/la-negra/">
 					<span class="fila-nombre">La Negra</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -514,7 +521,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="576" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/la-negra-principal-768x432.webp" class="base" alt="Fotografía principal de La Negra" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/la-negra-principal-768x432.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/la-negra-principal-300x169.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/la-negra-principal-768x432.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/la-negra-principal-768x432.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/la-negra-principal-480x270.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="151" data-nombre="La Nube" data-anio="2024" data-tip="pabellon" data-pais="mexico" data-ctx="urbano" data-kw="" data-busca="La Nube Pabellón Urbano  México 2024">
+					<li class="fila" data-id="151" data-nombre="La Nube" data-anio="2024" data-tip="pabellon" data-pais="mexico" data-est="construido" data-ctx="urbano" data-kw="mexico" data-busca="La Nube Pabellón Urbano México México 2024">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/la-nube/">
 					<span class="fila-nombre">La Nube</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -526,7 +533,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="540" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/la-nube-principal-768x405.webp" class="base" alt="Fotografía principal de La Nube" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/la-nube-principal-768x405.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/la-nube-principal-300x158.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/la-nube-principal-768x405.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/la-nube-principal-768x405.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/la-nube-principal-480x253.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="145" data-nombre="Los Cabos" data-anio="2023" data-tip="residencial" data-pais="mexico" data-ctx="costa desierto" data-kw="" data-busca="Los Cabos Residencial Costa Desierto  México 2023">
+					<li class="fila" data-id="145" data-nombre="Los Cabos" data-anio="2023" data-tip="residencial" data-pais="mexico" data-est="construido" data-ctx="costa desierto" data-kw="mexico" data-busca="Los Cabos Residencial Costa Desierto México México 2023">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/los-cabos/">
 					<span class="fila-nombre">Los Cabos</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -538,7 +545,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="611" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/los-cabos-principal-768x458.webp" class="base" alt="Fotografía principal de Los Cabos" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/los-cabos-principal-768x458.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/los-cabos-principal-300x179.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/los-cabos-principal-768x458.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/los-cabos-principal-768x458.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/los-cabos-principal-480x286.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="158" data-nombre="Marbella" data-anio="2024" data-tip="hospitalidad" data-pais="espana" data-ctx="costa jardin" data-kw="" data-busca="Marbella Hospitalidad Costa Jardín  España 2024">
+					<li class="fila" data-id="158" data-nombre="Marbella" data-anio="2024" data-tip="hospitalidad" data-pais="espana" data-est="propuesta" data-ctx="costa jardin" data-kw="espana" data-busca="Marbella Hospitalidad Costa Jardín España España 2024">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/marbella/">
 					<span class="fila-nombre">Marbella</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -550,7 +557,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="576" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/marbella-principal-768x432.webp" class="base" alt="Fotografía principal de Marbella" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/marbella-principal-768x432.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/marbella-principal-300x169.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/marbella-principal-768x432.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/marbella-principal-768x432.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/marbella-principal-480x270.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="162" data-nombre="Miami" data-anio="2024" data-tip="residencial" data-pais="estados-unidos" data-ctx="costa urbano" data-kw="" data-busca="Miami Residencial Costa Urbano  Estados Unidos 2024">
+					<li class="fila" data-id="162" data-nombre="Miami" data-anio="2024" data-tip="residencial" data-pais="estados-unidos" data-est="construido" data-ctx="costa urbano" data-kw="estados-unidos" data-busca="Miami Residencial Costa Urbano Estados Unidos Estados Unidos 2024">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/miami/">
 					<span class="fila-nombre">Miami</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -562,7 +569,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="576" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/miami-principal-768x432.webp" class="base" alt="Fotografía principal de Miami" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/miami-principal-768x432.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/miami-principal-300x169.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/miami-principal-768x432.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/miami-principal-768x432.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/miami-principal-480x270.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="155" data-nombre="Molinos del Campo" data-anio="2020" data-tip="residencial" data-pais="mexico" data-ctx="urbano" data-kw="" data-busca="Molinos del Campo Residencial Urbano  México 2020">
+					<li class="fila" data-id="155" data-nombre="Molinos del Campo" data-anio="2020" data-tip="residencial" data-pais="mexico" data-est="construido" data-ctx="urbano" data-kw="mexico" data-busca="Molinos del Campo Residencial Urbano México México 2020">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/molinos-del-campo/">
 					<span class="fila-nombre">Molinos del Campo</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -574,7 +581,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="819" height="1024" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/molinos-del-campo-principal-768x960.webp" class="base" alt="Fotografía principal de Molinos del Campo" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/molinos-del-campo-principal-768x960.webp 819w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/molinos-del-campo-principal-240x300.webp 240w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/molinos-del-campo-principal-768x960.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/molinos-del-campo-principal-768x960.webp 1280w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/molinos-del-campo-principal-384x480.webp 384w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/molinos-del-campo-principal-768x960.webp 1600w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="156" data-nombre="Museo de Arquitectura y Diseño de Helsinki" data-anio="2025" data-tip="cultura espacio-publico" data-pais="finlandia" data-ctx="ribera urbano" data-kw="" data-busca="Museo de Arquitectura y Diseño de Helsinki Cultura, Espacio Público Ribera Urbano  Finlandia 2025">
+					<li class="fila" data-id="156" data-nombre="Museo de Arquitectura y Diseño de Helsinki" data-anio="2025" data-tip="cultura espacio-publico" data-pais="finlandia" data-est="competencia" data-ctx="ribera urbano" data-kw="finlandia" data-busca="Museo de Arquitectura y Diseño de Helsinki Cultura, Espacio Público Ribera Urbano Finlandia Finlandia 2025">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/museo-de-arquitectura-y-diseno-de-helsinki/">
 					<span class="fila-nombre">Museo de Arquitectura y Diseño de Helsinki</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -586,7 +593,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="428" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/museo-de-arquitectura-y-diseno-de-helsinki-principal-768x321.webp" class="base" alt="Fotografía principal de Museo de Arquitectura y Diseño de Helsinki" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/museo-de-arquitectura-y-diseno-de-helsinki-principal-768x321.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/museo-de-arquitectura-y-diseno-de-helsinki-principal-300x125.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/museo-de-arquitectura-y-diseno-de-helsinki-principal-768x321.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/museo-de-arquitectura-y-diseno-de-helsinki-principal-768x321.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/museo-de-arquitectura-y-diseno-de-helsinki-principal-480x201.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="128" data-nombre="ÑÚ" data-anio="2023" data-tip="galeria" data-pais="mexico" data-ctx="interior urbano" data-kw="" data-busca="ÑÚ Galería Interior Urbano  México 2023">
+					<li class="fila" data-id="128" data-nombre="ÑÚ" data-anio="2023" data-tip="galeria" data-pais="mexico" data-est="construido" data-ctx="interior urbano" data-kw="mexico" data-busca="ÑÚ Galería Interior Urbano México México 2023">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/nu/">
 					<span class="fila-nombre">ÑÚ</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -598,7 +605,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="682" height="1024" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/nu-principal-682x1024.webp" class="base" alt="Fotografía principal de ÑÚ" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/nu-principal-682x1024.webp 682w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/nu-principal-200x300.webp 200w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/nu-principal-768x1152.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/nu-principal-768x1152.webp 1066w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/nu-principal-320x480.webp 320w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/nu-principal-768x1152.webp 1333w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="161" data-nombre="Pabellón del Agua" data-anio="2019" data-tip="pabellon" data-pais="mexico" data-ctx="jardin urbano" data-kw="" data-busca="Pabellón del Agua Pabellón Jardín Urbano  México 2019">
+					<li class="fila" data-id="161" data-nombre="Pabellón del Agua" data-anio="2019" data-tip="pabellon" data-pais="mexico" data-est="construido" data-ctx="jardin urbano" data-kw="mexico" data-busca="Pabellón del Agua Pabellón Jardín Urbano México México 2019">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/pabellon-del-agua/">
 					<span class="fila-nombre">Pabellón del Agua</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -610,7 +617,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="671" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/pabellon-del-agua-principal-768x503.webp" class="base" alt="Fotografía principal de Pabellón del Agua" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/pabellon-del-agua-principal-768x503.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/pabellon-del-agua-principal-300x197.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/pabellon-del-agua-principal-768x503.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/pabellon-del-agua-principal-768x503.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/pabellon-del-agua-principal-480x314.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="150" data-nombre="Pabellón Eco" data-anio="2023" data-tip="pabellon" data-pais="mexico" data-ctx="urbano" data-kw="" data-busca="Pabellón Eco Pabellón Urbano  México 2023">
+					<li class="fila" data-id="150" data-nombre="Pabellón Eco" data-anio="2023" data-tip="pabellon" data-pais="mexico" data-est="construido" data-ctx="urbano" data-kw="mexico" data-busca="Pabellón Eco Pabellón Urbano México México 2023">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/pabellon-eco/">
 					<span class="fila-nombre">Pabellón Eco</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -622,7 +629,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="579" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/pabellon-eco-principal-768x434.webp" class="base" alt="Fotografía principal de Pabellón Eco" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/pabellon-eco-principal-768x434.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/pabellon-eco-principal-300x170.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/pabellon-eco-principal-768x434.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/pabellon-eco-principal-768x434.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/pabellon-eco-principal-480x271.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="149" data-nombre="Pabellón Naturaleza y Cultura" data-anio="2022" data-tip="espacio-publico" data-pais="mexico" data-ctx="bosque jardin urbano" data-kw="" data-busca="Pabellón Naturaleza y Cultura Espacio Público Bosque Jardín Urbano  México 2022">
+					<li class="fila" data-id="149" data-nombre="Pabellón Naturaleza y Cultura" data-anio="2022" data-tip="espacio-publico" data-pais="mexico" data-est="construido" data-ctx="bosque jardin urbano" data-kw="mexico" data-busca="Pabellón Naturaleza y Cultura Espacio Público Bosque Jardín Urbano México México 2022">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/pabellon-naturaleza-y-cultura/">
 					<span class="fila-nombre">Pabellón Naturaleza y Cultura</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -634,7 +641,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="576" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/pabellon-naturaleza-y-cultura-principal-768x432.webp" class="base" alt="Fotografía principal de Pabellón Naturaleza y Cultura" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/pabellon-naturaleza-y-cultura-principal-768x432.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/pabellon-naturaleza-y-cultura-principal-300x169.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/pabellon-naturaleza-y-cultura-principal-768x432.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/pabellon-naturaleza-y-cultura-principal-768x432.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/pabellon-naturaleza-y-cultura-principal-480x270.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="129" data-nombre="Proyectos Públicos Prim" data-anio="2019" data-tip="puente" data-pais="mexico" data-ctx="interior urbano" data-kw="" data-busca="Proyectos Públicos Prim Puente Interior Urbano  México 2019">
+					<li class="fila" data-id="129" data-nombre="Proyectos Públicos Prim" data-anio="2019" data-tip="puente" data-pais="mexico" data-est="construido" data-ctx="interior urbano" data-kw="mexico" data-busca="Proyectos Públicos Prim Puente Interior Urbano México México 2019">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/proyectos-publicos-prim/">
 					<span class="fila-nombre">Proyectos Públicos Prim</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -646,7 +653,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="683" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/proyectos-publicos-prim-principal-768x512.webp" class="base" alt="Fotografía principal de Proyectos Públicos Prim" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/proyectos-publicos-prim-principal-768x512.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/proyectos-publicos-prim-principal-300x200.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/proyectos-publicos-prim-principal-768x512.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/proyectos-publicos-prim-principal-480x320.webp 480w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/proyectos-publicos-prim-principal-768x512.webp 1200w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="144" data-nombre="Punta Pájaros" data-anio="2023" data-tip="hotel" data-pais="mexico" data-ctx="costa selva" data-kw="" data-busca="Punta Pájaros Hotel Costa Selva  México 2023">
+					<li class="fila" data-id="144" data-nombre="Punta Pájaros" data-anio="2023" data-tip="hotel" data-pais="mexico" data-est="construido" data-ctx="costa selva" data-kw="mexico" data-busca="Punta Pájaros Hotel Costa Selva México México 2023">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/punta-pajaros/">
 					<span class="fila-nombre">Punta Pájaros</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -658,7 +665,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="786" height="1024" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/punta-pajaros-principal-768x1001.webp" class="base" alt="Fotografía principal de Punta Pájaros" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/punta-pajaros-principal-768x1001.webp 786w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/punta-pajaros-principal-230x300.webp 230w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/punta-pajaros-principal-768x1001.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/punta-pajaros-principal-768x1001.webp 1228w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/punta-pajaros-principal-368x480.webp 368w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/punta-pajaros-principal-768x1001.webp 1535w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="160" data-nombre="Río de Janeiro 53" data-anio="2022" data-tip="residencial" data-pais="mexico" data-ctx="interior urbano" data-kw="" data-busca="Río de Janeiro 53 Residencial Interior Urbano  México 2022">
+					<li class="fila" data-id="160" data-nombre="Río de Janeiro 53" data-anio="2022" data-tip="residencial" data-pais="mexico" data-est="construido" data-ctx="interior urbano" data-kw="mexico" data-busca="Río de Janeiro 53 Residencial Interior Urbano México México 2022">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/rio-de-janeiro-53/">
 					<span class="fila-nombre">Río de Janeiro 53</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -670,7 +677,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="576" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/rio-de-janeiro-53-principal-768x432.webp" class="base" alt="Fotografía principal de Río de Janeiro 53" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/rio-de-janeiro-53-principal-768x432.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/rio-de-janeiro-53-principal-300x169.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/rio-de-janeiro-53-principal-768x432.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/rio-de-janeiro-53-principal-768x432.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/rio-de-janeiro-53-principal-480x270.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="132" data-nombre="Sukai" data-anio="2025" data-tip="restaurante" data-pais="mexico" data-ctx="interior urbano" data-kw="" data-busca="Sukai Restaurante Interior Urbano  México 2025">
+					<li class="fila" data-id="132" data-nombre="Sukai" data-anio="2025" data-tip="restaurante" data-pais="mexico" data-est="construido" data-ctx="interior urbano" data-kw="mexico" data-busca="Sukai Restaurante Interior Urbano México México 2025">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/sukai/">
 					<span class="fila-nombre">Sukai</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -682,7 +689,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="682" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/sukai-principal-768x512.webp" class="base" alt="Fotografía principal de Sukai" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/sukai-principal-768x512.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/sukai-principal-300x200.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/sukai-principal-768x512.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/sukai-principal-768x512.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/sukai-principal-480x320.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="163" data-nombre="Tepoztlán" data-anio="2023" data-tip="residencial" data-pais="mexico" data-ctx="montana" data-kw="" data-busca="Tepoztlán Residencial Montaña  México 2023">
+					<li class="fila" data-id="163" data-nombre="Tepoztlán" data-anio="2023" data-tip="residencial" data-pais="mexico" data-est="construido" data-ctx="montana" data-kw="mexico" data-busca="Tepoztlán Residencial Montaña México México 2023">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/tepoztlan/">
 					<span class="fila-nombre">Tepoztlán</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -694,7 +701,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="489" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/tepoztlan-principal-768x367.webp" class="base" alt="Fotografía principal de Tepoztlán" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/tepoztlan-principal-768x367.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/tepoztlan-principal-300x143.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/tepoztlan-principal-768x367.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/tepoztlan-principal-768x367.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/tepoztlan-principal-480x229.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="164" data-nombre="The Mountain" data-anio="2023" data-tip="conceptual" data-pais="alemania" data-ctx="ribera urbano" data-kw="" data-busca="The Mountain Conceptual Ribera Urbano  Alemania 2023">
+					<li class="fila" data-id="164" data-nombre="The Mountain" data-anio="2023" data-tip="conceptual" data-pais="alemania" data-est="conceptual" data-ctx="ribera urbano" data-kw="alemania" data-busca="The Mountain Conceptual Ribera Urbano Alemania Alemania 2023">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/the-mountain/">
 					<span class="fila-nombre">The Mountain</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -706,7 +713,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="576" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/the-mountain-principal-768x432.webp" class="base" alt="Fotografía principal de The Mountain" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/the-mountain-principal-768x432.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/the-mountain-principal-300x169.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/the-mountain-principal-768x432.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/the-mountain-principal-768x432.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/the-mountain-principal-480x270.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="134" data-nombre="Toledo Rooftop" data-anio="2018" data-tip="comercial" data-pais="mexico" data-ctx="jardin urbano" data-kw="" data-busca="Toledo Rooftop Comercial Jardín Urbano  México 2018">
+					<li class="fila" data-id="134" data-nombre="Toledo Rooftop" data-anio="2018" data-tip="comercial" data-pais="mexico" data-est="construido" data-ctx="jardin urbano" data-kw="mexico" data-busca="Toledo Rooftop Comercial Jardín Urbano México México 2018">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/toledo-rooftop/">
 					<span class="fila-nombre">Toledo Rooftop</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -718,7 +725,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="819" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/toledo-rooftop-principal-768x614.webp" class="base" alt="Fotografía principal de Toledo Rooftop" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/toledo-rooftop-principal-768x614.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/toledo-rooftop-principal-300x240.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/toledo-rooftop-principal-768x614.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/toledo-rooftop-principal-768x614.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/toledo-rooftop-principal-480x384.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="133" data-nombre="Trampa" data-anio="2024" data-tip="bar" data-pais="mexico" data-ctx="interior urbano" data-kw="" data-busca="Trampa Bar Interior Urbano  México 2024">
+					<li class="fila" data-id="133" data-nombre="Trampa" data-anio="2024" data-tip="bar" data-pais="mexico" data-est="construido" data-ctx="interior urbano" data-kw="mexico" data-busca="Trampa Bar Interior Urbano México México 2024">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/trampa/">
 					<span class="fila-nombre">Trampa</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -730,7 +737,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="682" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/trampa-principal-768x512.webp" class="base" alt="Fotografía principal de Trampa" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/trampa-principal-768x512.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/trampa-principal-300x200.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/trampa-principal-768x512.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/trampa-principal-768x512.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/trampa-principal-480x320.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="165" data-nombre="Uptown Lomas" data-anio="2019" data-tip="comercial" data-pais="mexico" data-ctx="interior urbano" data-kw="" data-busca="Uptown Lomas Comercial Interior Urbano  México 2019">
+					<li class="fila" data-id="165" data-nombre="Uptown Lomas" data-anio="2019" data-tip="comercial" data-pais="mexico" data-est="construido" data-ctx="interior urbano" data-kw="mexico" data-busca="Uptown Lomas Comercial Interior Urbano México México 2019">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/uptown-lomas/">
 					<span class="fila-nombre">Uptown Lomas</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -742,7 +749,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 						<img width="1024" height="676" src="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/uptown-lomas-principal-768x507.webp" class="base" alt="Fotografía principal de Uptown Lomas" decoding="async" loading="lazy" sizes="auto, 340px" srcset="https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/uptown-lomas-principal-768x507.webp 1024w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/uptown-lomas-principal-300x198.webp 300w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/uptown-lomas-principal-768x507.webp 768w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/uptown-lomas-principal-768x507.webp 1600w, https://sissadaniel.github.io/vertebral-staging/wp-content/uploads/2026/10/uptown-lomas-principal-480x317.webp 480w" />					</span>
 				</a>
 			</li>
-					<li class="fila" data-id="140" data-nombre="Valle Escondido" data-anio="2025" data-tip="residencial" data-pais="mexico" data-ctx="bosque" data-kw="" data-busca="Valle Escondido Residencial Bosque  México 2025">
+					<li class="fila" data-id="140" data-nombre="Valle Escondido" data-anio="2025" data-tip="residencial" data-pais="mexico" data-est="construido" data-ctx="bosque" data-kw="mexico" data-busca="Valle Escondido Residencial Bosque México México 2025">
 				<a class="pieza-enlace fila-enlace" href="https://sissadaniel.github.io/vertebral-staging/proyectos/valle-escondido/">
 					<span class="fila-nombre">Valle Escondido</span>
 					<span class="fila-simbolo" aria-hidden="true">
@@ -784,10 +791,10 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 <script data-wp-router-options="{&quot;loadOnClientNavigation&quot;:true}" fetchpriority="low" id="@wordpress/block-library/navigation/view-js-module" src="https://sissadaniel.github.io/vertebral-staging/wp-includes/js/dist/script-modules/block-library/navigation/view.min.js?ver=1bf28ded04f9f188bdcb" type="module"></script>
 <script data-wp-strategy="defer" defer id="vertebral-base-js" src="https://sissadaniel.github.io/vertebral-staging/wp-content/themes/vertebral/assets/js/base.js?ver=1796145919"></script>
 <script data-wp-strategy="defer" defer id="vertebral-ficha-js" src="https://sissadaniel.github.io/vertebral-staging/wp-content/themes/vertebral/assets/js/ficha.js?ver=1796146415"></script>
-<script data-wp-strategy="defer" defer id="vertebral-listado-js" src="https://sissadaniel.github.io/vertebral-staging/wp-content/themes/vertebral/assets/js/listado.js?ver=1795225479"></script>
-<script data-wp-strategy="defer" defer id="vertebral-campo-js" src="https://sissadaniel.github.io/vertebral-staging/wp-content/themes/vertebral/assets/js/campo.js?ver=1796145993"></script>
+<script data-wp-strategy="defer" defer id="vertebral-listado-js" src="https://sissadaniel.github.io/vertebral-staging/wp-content/themes/vertebral/assets/js/listado.js?ver=1796148507"></script>
+<script data-wp-strategy="defer" defer id="vertebral-campo-js" src="https://sissadaniel.github.io/vertebral-staging/wp-content/themes/vertebral/assets/js/campo.js?ver=1796163219"></script>
 <script data-wp-strategy="defer" defer id="vertebral-contacto-js" src="https://sissadaniel.github.io/vertebral-staging/wp-content/themes/vertebral/assets/js/contacto.js?ver=1794863799"></script>
 <script data-wp-strategy="defer" defer id="vertebral-video-js" src="https://sissadaniel.github.io/vertebral-staging/wp-content/themes/vertebral/assets/js/video.js?ver=1796143630"></script>
-<script data-wp-strategy="defer" defer id="vertebral-router-js" src="https://sissadaniel.github.io/vertebral-staging/wp-content/themes/vertebral/assets/js/router.js?ver=1796145225"></script>
+<script data-wp-strategy="defer" defer id="vertebral-router-js" src="https://sissadaniel.github.io/vertebral-staging/wp-content/themes/vertebral/assets/js/router.js?ver=1796159830"></script>
 </body>
 </html>

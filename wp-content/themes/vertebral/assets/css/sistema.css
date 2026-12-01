@@ -116,7 +116,7 @@ a.vt-fila-enlace:hover{padding-left:14px;color:var(--acento)}
 @media (prefers-reduced-motion:reduce){.vt-tarjeta .vt-img,.vt-fila-enlace,.vt-tarjeta{transition:none}}
 
 /* el listado de proyectos adopta la misma apertura (triángulo + título mono ligero), sin la etiqueta de papel */
-.listado-cabecera::before{content:'';display:block;width:30px;height:33px;margin:0 auto clamp(18px,2.4vw,34px);background:url(../marca/sello-textura.webp) center/contain no-repeat}
+.listado-cabecera::before{content:none}   /* sin triángulo en las aperturas (2026-12-01) */
 .listado-cabecera-fila{justify-content:center;text-align:center}
 .listado .listado-titulo{background:none;box-shadow:none;padding:0;font-weight:300;font-size:clamp(22px,2.4vw,34px);letter-spacing:.06em;text-transform:uppercase}
 .listado .listado-cuenta{opacity:.55}
@@ -141,3 +141,8 @@ body.video-abierto{overflow:hidden}
 @media (max-height:480px){.video-pop{padding-block:8px}.video-pop-marco{gap:0}.video-pop-pantalla{max-height:calc(100dvh - 60px);width:min(100%,calc((100dvh - 60px) * 16 / 9))}}
 .video-pop-pantalla video,.video-pop-pantalla iframe{display:block;width:100%;height:100%;border:0;background:#000}
 @media (prefers-reduced-motion:reduce){.video-pop{transition:none}}
+
+/* Título corto + etiqueta gris a la derecha (junta 27 nov): ficha, modo lista y panel izquierdo */
+.t-etq{font-family:var(--mono);font-weight:400;font-size:.42em;letter-spacing:.14em;text-transform:lowercase;color:rgb(0 0 0 / .45);white-space:nowrap;vertical-align:.35em;margin-left:.5em}
+.lista-fila .t-etq{font-size:.8em;vertical-align:baseline;margin-left:.6em}
+.lista-fila.activa .t-etq,.lista-fila:hover .t-etq{color:rgb(0 0 0 / .45)}

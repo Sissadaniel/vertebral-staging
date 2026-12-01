@@ -59,16 +59,16 @@
   var visible = function (r) { return r && r.width > 0 && r.top < innerHeight && r.top + r.height > 0 && r.left < innerWidth && r.left + r.width > 0; };
 
   /* Imagen fija que vuela de un rectángulo a otro (ambos con la misma proporción): cubre el cambio de DOM sin parpadeo. */
-  function prepararVuelo(src, desde, srcObjeto) {
+  function prepararVuelo(src, desde, srcObjeto, contener) {
     var img = new Image();
     img.src = src; img.alt = ''; img.className = 'vtb-hero';
-    img.style.cssText = 'left:' + desde.left + 'px;top:' + desde.top + 'px;width:' + desde.width + 'px;height:' + desde.height + 'px';
+    img.style.cssText = 'left:' + desde.left + 'px;top:' + desde.top + 'px;width:' + desde.width + 'px;height:' + desde.height + 'px' + (contener ? ';object-fit:contain' : '');   // si la imagen del vuelo es un emblema, nunca se recorta
     document.body.appendChild(img);
     // si la pieza de origen era un objeto sin fondo, el objeto se queda encima y se disuelve en la foto durante el vuelo
     var objeto = null;
     if (srcObjeto) {
       objeto = new Image(); objeto.src = srcObjeto; objeto.alt = ''; objeto.className = 'vtb-hero';
-      objeto.style.cssText = img.style.cssText; objeto.style.zIndex = '201';
+      objeto.style.cssText = img.style.cssText; objeto.style.zIndex = '201'; objeto.style.objectFit = 'contain';
       img.style.opacity = '0';                                     // la foto aparece fundiéndose mientras el objeto se disuelve
       document.body.appendChild(objeto);
     }
@@ -81,7 +81,7 @@
       // espejo de la ida: la foto vuela y, durante el último tramo, se disuelve en el objeto que la espera en la miniatura
       agregarObjetoFinal: function (src) {
         final = new Image(); final.src = src; final.alt = ''; final.className = 'vtb-hero';
-        final.style.cssText = img.style.cssText; final.style.zIndex = '201'; final.style.opacity = '0';
+        final.style.cssText = img.style.cssText; final.style.zIndex = '201'; final.style.opacity = '0'; final.style.objectFit = 'contain';
         document.body.appendChild(final);
         return final.decode ? final.decode().catch(function () {}) : Promise.resolve();
       },
@@ -89,6 +89,8 @@
         opciones = opciones || {};
         return new Promise(function (resolver) {
           var fin = function () {
+            // al llegar se descubre la imagen real debajo y el vuelo se funde encima: sin salto de recorte ni de nitidez
+            if (opciones.alLlegar) { opciones.alLlegar(); opciones.alLlegar = null; }
             if (opciones.fundirAlFinal && !quieto) { var f = img.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-out', fill: 'forwards' }); f.onfinish = function () { limpiar(); resolver(); }; }
             else { limpiar(); resolver(); }
           };
@@ -112,6 +114,7 @@
         });
       },
       quitar: limpiar,
+      tieneFinal: function () { return !!final; },
     };
   }
 
@@ -175,7 +178,7 @@
       // ida desde una celda que muestra un objeto sin fondo: el objeto vuela al objeto de la carta (no a la imagen principal)
       var objetoALaCarta = !!(puedeVolar && tipoNue === 'proyecto' && origen.desdeObjeto && origen.srcObjeto && nuevo.querySelector('.carta-arte:not(.es-sello) img'));
       if (objetoALaCarta) { origen = { rect: origen.rect, src: origen.srcObjeto }; }
-      if (puedeVolar) { vuelo = prepararVuelo(origen.src, origen.rect, origen.srcObjeto); await conLimite(vuelo.listo, 600); }
+      if (puedeVolar) { vuelo = prepararVuelo(origen.src, origen.rect, origen.srcObjeto, objetoALaCarta || !!origen.soloObjeto); await conLimite(vuelo.listo, 600); }
       if (tipoNue === 'inicio' && proyectoActualId) { VTB.volverA = proyectoActualId; }
       // al volver al inicio, la miniatura del proyecto pasa a mostrar la última imagen de la galería que se estaba viendo
       if (tipoNue === 'inicio' && imagenElegida) { VTB.fotoElegida = VTB.fotoElegida || {}; VTB.fotoElegida[imagenElegida.id] = { src: imagenElegida.src, ar: imagenElegida.ar }; }
@@ -233,8 +236,9 @@
             if (t.img.closest('.es-objeto') !== null && !origen.soloObjeto) { await conLimite(vuelo.agregarObjetoFinal(t.img.currentSrc || t.img.src), 600); }   // la miniatura es un objeto: la foto se disuelve en él durante el vuelo
           }
         }
-        await vuelo.volar(destino);
-        if (ocultar) { ocultar(); }
+        var fundir = !!(ocultar && destino && !objetoALaCarta && !(origen && (origen.srcObjeto || origen.soloObjeto)) && !vuelo.tieneFinal());
+        await vuelo.volar(destino, fundir ? { fundirAlFinal: true, alLlegar: ocultar } : {});
+        if (ocultar && !fundir) { ocultar(); }
       } else {
         await espera(30);
         inyectado.classList.remove('fuera');

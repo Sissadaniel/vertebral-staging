@@ -13,7 +13,7 @@ body.con-campo .pie,body.con-campo .subpie{display:none}
   filter:drop-shadow(0 0 0 rgba(0,0,0,0));opacity:.82;transform:scale(calc(var(--k,1) * var(--v,1)));
   transition:opacity .45s var(--salida),transform .4s var(--salida)}   /* la sombra (filter) NO se anima: animarla sobre la rejilla transformada dejaba restos de pintura tras el hover */
 .campo-tile.foco{z-index:2}
-.campo-tile.foco img{filter:drop-shadow(0 6px 14px rgba(0,0,0,.16));opacity:1;--k:1.22}
+.campo-tile.foco img{filter:drop-shadow(0 6px 14px rgba(0,0,0,.16));opacity:1;--k:1.12}
 .campo.intro .campo-tile img{opacity:0}
 .campo.saliendo .campo-tile:not(.elegida) img{opacity:0;transition:opacity .35s ease}
 .campo-tile.elegida img{opacity:1;filter:none}
@@ -30,7 +30,7 @@ body.con-campo .pie,body.con-campo .subpie{display:none}
 .campo-zoom:focus-within .regla{outline:2px solid var(--acento-texto);outline-offset:4px}
 .campo-zoom-pct{position:absolute;right:0;top:calc(100% + 6px);font-size:12px;letter-spacing:.08em;color:var(--texto-suave);font-variant-numeric:tabular-nums}
 /* imagen que vuela entre vistas (FLIP): fija sobre todo, sin recibir eventos */
-.vtb-hero{position:fixed;z-index:200;margin:0;pointer-events:none;object-fit:contain;transform-origin:0 0;will-change:transform}
+.vtb-hero{position:fixed;z-index:200;margin:0;pointer-events:none;object-fit:cover;transform-origin:0 0;will-change:transform}
 /* cambio de vista sin cortes: el contenido sale y entra por opacidad */
 .sitio-main{transition:opacity .3s ease}
 .sitio-main.fuera{opacity:0}
@@ -286,14 +286,14 @@ body.con-campo .pie,body.con-campo .subpie{display:none}
 @media (prefers-reduced-motion:reduce){.campo-vista-icono circle{transition:none}}
 
 /* ───── Modo Lista ───── */
-.lista-vista{position:absolute;inset:0;z-index:4;background:var(--crema) url(../marca/papel.webp) center/cover;background-blend-mode:multiply;cursor:auto;user-select:text;-webkit-user-select:text;touch-action:auto;
+.lista-vista{position:absolute;inset:0;z-index:4;background-color:var(--fondo,var(--crema));background-image:url(../marca/papel.webp);background-size:500px 500px;background-attachment:fixed;background-blend-mode:multiply;cursor:auto;user-select:text;-webkit-user-select:text;touch-action:auto;
   padding:calc(var(--header-alto) + var(--extra)) var(--gutter) var(--extra);transition:opacity .4s ease}
 .lista-vista[hidden]{display:none}
 .lista-vista.entrando{opacity:0;transition:none}
 .campo.en-lista .campo-escena,.campo.en-lista .campo-panel{visibility:hidden}
 .lista-titulo{position:absolute;left:var(--gutter);top:calc(var(--extra) + 24vh);margin:0;font-family:var(--mono);font-weight:400;font-size:clamp(15px,1.15vw,20px);letter-spacing:.16em;text-transform:uppercase;line-height:1}
-.lista-filas{position:absolute;left:var(--gutter);top:calc(var(--extra) + 33vh);bottom:calc(var(--extra) + 11vh);width:min(30vw,420px);margin:0;padding:0 0 0 0;list-style:none;overflow-y:auto;scrollbar-width:none;
-  -webkit-mask:linear-gradient(#000 calc(100% - 28px),transparent);mask:linear-gradient(#000 calc(100% - 28px),transparent)}
+.lista-filas{position:absolute;left:var(--gutter);top:calc(var(--extra) + var(--header-alto) + 8px);bottom:calc(var(--extra) + 1.3vh);width:min(30vw,420px);margin:0;padding:0 0 0 0;list-style:none;overflow-y:auto;scrollbar-width:none;
+  -webkit-mask:linear-gradient(transparent,#000 28px);mask:linear-gradient(transparent,#000 28px)}
 .lista-filas::-webkit-scrollbar{display:none}
 .lista-filas li[hidden]{display:none}
 .lista-fila{display:inline-block;padding:1px 14px 1px 0;font-family:var(--mono);font-size:clamp(12px,.85vw,15px);letter-spacing:.16em;line-height:1.4;color:rgb(0 0 0 / .45);text-decoration:none;position:relative;transition:color .2s ease}
@@ -308,12 +308,13 @@ body.con-campo .pie,body.con-campo .subpie{display:none}
 .lista-buscar:focus-within{border-bottom-width:2px}
 .lista-emblema{position:absolute;left:25.6vw;top:var(--y,50%);max-width:110px;max-height:84px;width:auto;height:auto;object-fit:contain;transform:translateY(-50%);opacity:0;pointer-events:none;transition:top .35s var(--salida),opacity .25s ease}
 .lista-emblema.visible{opacity:1}
+.lista-emblema.siguiendo{transition:opacity .25s ease}
 .lista-emblema[hidden]{display:none}
 .lista-detalle{position:absolute;right:.6vw;bottom:calc(var(--extra) + 1.3vh);height:min(65.5vh,calc(100svh - var(--header-alto) - 120px));display:flex;align-items:flex-end;gap:clamp(14px,1.6vw,28px);opacity:0;pointer-events:none;transition:opacity .3s ease}
 .lista-detalle.visible{opacity:1}
 .lista-foto{display:block;height:100%;width:auto;aspect-ratio:var(--ar,1.5);max-width:55vw;object-fit:cover;background:var(--linea)}
-.lista-info{min-width:min(17vw,280px);color:var(--texto)}
-.lista-nombre{margin:0 0 clamp(12px,2.6vh,28px);font-family:var(--mono);font-weight:400;font-size:clamp(17px,1.45vw,26px);letter-spacing:.18em;line-height:1.1;text-transform:uppercase;white-space:nowrap;text-align:left}
+.lista-info{flex:none;width:min(24vw,360px);min-width:0;color:var(--texto)}
+.lista-nombre{margin:0 0 clamp(12px,2.6vh,28px);font-family:var(--mono);font-weight:400;font-size:clamp(17px,1.45vw,26px);letter-spacing:.18em;line-height:1.15;text-transform:uppercase;white-space:normal;overflow-wrap:anywhere;text-align:left}
 .lista-pie{margin:0;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;font-family:var(--cuerpo);font-size:clamp(13px,.95vw,16px);line-height:1.35}
 .lista-datos{display:flex;flex-direction:column;text-transform:lowercase}
 .lista-anio{white-space:nowrap}
@@ -323,7 +324,7 @@ body.con-campo .pie,body.con-campo .subpie{display:none}
 
 /* móvil / táctil: la lista ocupa la pantalla y se desplaza; sin emblema ni foto grande (no hay cursor) */
 @media (max-width:899px),(hover:none){
-  .lista-vista{overflow-y:auto}
+  .lista-vista{overflow-y:auto;padding-top:calc(var(--header-alto) + var(--extra) + 96px)}   /* deja libres los botones Filtrar / Galería */
   .lista-titulo,.lista-filas,.lista-buscar,.lista-vacia{position:static;width:auto}
   .lista-titulo{margin:12px 0 18px}
   .lista-filas{-webkit-mask:none;mask:none;overflow:visible}
@@ -344,7 +345,7 @@ body.con-campo .pie,body.con-campo .subpie{display:none}
 }
 .campo.en-lista .campo-lema{visibility:hidden}
 /* las piezas no llegan a la barra de navegación: el contenedor del campo (escena) empieza justo debajo de ella y recorta lo que sale */
-.campo-escena{top:calc(var(--header-alto) + var(--extra));overflow:hidden}
+.campo-escena{top:calc(var(--header-alto) + var(--extra));overflow:visible}   /* el crecimiento y la sombra de una pieza al hover no se cortan en el borde del navbar; .campo ya recorta en los costados */
 .cursor-punto{will-change:transform}
 /* panel izquierdo: el nombre va encima de la foto (emblema · nombre · foto · datos) */
 @media (min-width:900px) and (hover:hover){
@@ -369,7 +370,7 @@ body.con-campo .pie,body.con-campo .subpie{display:none}
 .lista-vista{--m:16px;padding-left:var(--m);padding-right:var(--m)}
 .lista-titulo,.lista-filas,.lista-buscar,.lista-vacia{left:var(--m)}
 .lista-detalle{right:var(--m)}
-.lista-foto{max-width:calc(100vw - 25.6vw - 2 * var(--m) - 140px)}
+.lista-foto{min-width:0;max-width:calc(100vw - 2 * var(--m) - min(30vw,420px) - min(24vw,360px) - 2 * clamp(14px,1.6vw,28px) - 24px)}
 
 /* Buscador dentro del cajón de filtros (primer grupo) */
 .campo-buscar{display:flex;flex-direction:column;gap:6px;margin:0 0 26px}
@@ -403,7 +404,7 @@ body.con-campo .pie,body.con-campo .subpie{display:none}
    (dos espaciadores flexibles que se reducen a cero cuando la lista desborda: no recortan el principio) */
 @media (min-width:900px) and (hover:hover){
   .lista-filas{display:flex;flex-direction:column;align-items:flex-start}
-  .lista-filas::before,.lista-filas::after{content:"";flex:1 0 0}
+  .lista-filas::before{content:"";flex:1 0 0}   /* la lista nace pegada abajo y crece hacia arriba hasta el navbar */
 }
 
 /* ═════════ Halo barato (2026-12-01) ═════════
@@ -425,3 +426,20 @@ body.con-campo header.top:not(:has(.is-menu-open)) .wp-block-navigation::before,
 
 /* Lista: la foto de la derecha es un enlace al proyecto activo (clic = su fila); sólo cuando está visible */
 .lista-detalle.visible .lista-foto{pointer-events:auto;cursor:pointer}
+
+/* Iconos Material Symbols (Outlined, peso 300), SVG en línea, en negro — junta 27 nov. Filtrar = tune; vista = view_list / grid_view */
+.vt-icono{display:block;width:18px;height:18px;fill:currentColor;flex:none}
+.campo-filtro .vt-icono,.listado-abrir .vt-icono,.campo-vista .vt-icono{color:#000}
+.campo-vista .campo-vista-ic-galeria{display:none}
+.campo-vista[aria-pressed="true"] .campo-vista-ic-lista{display:none}
+.campo-vista[aria-pressed="true"] .campo-vista-ic-galeria{display:block}
+
+/* Filtrar / Lista: iconos naranja, centrados en vertical con el texto y ambos botones pegados al borde derecho (mismo borde para texto e icono) */
+.campo-barra .campo-filtro,.campo-barra .campo-vista{display:inline-flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:10px;padding:0!important;text-align:right;line-height:1}
+.campo-barra .campo-filtro > span,.campo-barra .campo-vista-t{display:block;line-height:1}
+.campo-filtro .vt-icono,.listado-abrir .vt-icono,.campo-vista .vt-icono{color:var(--naranja);fill:var(--naranja);align-self:center}
+.campo-filtro:hover .vt-icono,.campo-vista:hover .vt-icono{color:var(--naranja);fill:var(--naranja)}
+
+/* lo que toca la columna del panel izquierdo se vuelve translúcido */
+.campo-tile.bajo-panel img{opacity:.14!important;filter:none!important}
+.campo-tile.bajo-panel .campo-tile-ley{opacity:0!important}
