@@ -137,112 +137,40 @@
     var anterior = principal(), tipoAnt = anterior ? tipoDe(anterior) : 'otra';
     var urlAnt = location.href, listaAnt = !!(anterior && anterior.querySelector('.campo.en-lista'));
     try {
-      var docP = pedir(url);
+      var doc = await pedir(url);
+      var nuevo = doc.querySelector('main.sitio-main');
+      if (!nuevo) { throw new Error('sin main'); }
+      var tipoNue = tipoDe(nuevo);
 
-      // 1 · SALIDA: qué imagen sirve de origen del vuelo y cómo sale la vista actual
-      var origen = opts.origen || null;
-      if (!origen && opts.imgOrigen) { origen = { rect: rectDe(opts.imgOrigen), src: opts.imgOrigen.currentSrc || opts.imgOrigen.src }; }
+      // lo que la vista siguiente necesita saber de la anterior (sin animación alguna)
       var proyectoActualId = null, imagenElegida = null;
       if (tipoAnt === 'proyecto') {
         var f = anterior.querySelector('.ficha'); proyectoActualId = f ? parseInt(f.dataset.proyecto, 10) : null;
         var ia = VTB.vistas.imagenActiva(anterior);
-        if (ia && !origen) { var r0 = rectDe(ia); if (visible(r0)) { origen = { rect: r0, src: ia.currentSrc || ia.src, deProyecto: true }; } }
-        // vuelta al inicio con el campo en modo objeto: vuela el objeto de la carta (si está a la vista), no la foto
-        var du; try { du = new URL(url, location.href); } catch (e) { du = null; }
-        var objCartaSalida = anterior.querySelector('.pv.en-primero .carta-arte:not(.es-sello) img');
-        if (objCartaSalida && du && du.origin === location.origin && rp(du.pathname) === '/' && !/[?&](modo=fotos|filtro=)/.test(du.search) && VTB.modoObjetoActivo && VTB.modoObjetoActivo()) {
-          var ro = rectDe(objCartaSalida);
-          if (visible(ro) && getComputedStyle(objCartaSalida.closest('.carta')).opacity > 0.5) { origen = { rect: ro, src: objCartaSalida.currentSrc || objCartaSalida.src, deProyecto: true, soloObjeto: true }; }
-        }
         if (ia && ia.naturalWidth) { imagenElegida = { id: proyectoActualId, src: ia.currentSrc || ia.src, ar: ia.naturalWidth / ia.naturalHeight }; }   // la imagen de la galería que quedó a la vista
       }
-      // inicio ↔ proyectos (galería): el campo no se desvanece; el nuevo arranca en el mismo sitio y funde emblemas ↔ fotos
-      var campoAnt = anterior.querySelector('.campo:not(.en-lista)');
-      var destinoGaleria = /^\/proyectos\/?$/.test(rp(new URL(url, location.href).pathname));
-      var aCampo = /^\/?$/.test(rp(new URL(url, location.href).pathname)) || destinoGaleria;
-      var entreCampos = !!(campoAnt && !origen && aCampo);
-      // el fundido emblemas ↔ fotos empieza ya, al hacer clic, mientras se descarga la página; el cambio de DOM espera a que termine
-      var tFundido = (entreCampos && VTB.campo && VTB.campo.fundirA) ? VTB.campo.fundirA(!destinoGaleria) : 0;
-      var salida = entreCampos ? espera(tFundido) : origen ? Promise.resolve() : (anterior.classList.add('fuera'), espera(quieto ? 0 : 300));
-      var doc = await Promise.all([docP, salida]).then(function (v) { return v[0]; });
-
-      var nuevo = doc.querySelector('main.sitio-main');
-      if (!nuevo) { throw new Error('sin main'); }
-      var tipoNue = tipoDe(nuevo);
-      if (entreCampos && (tipoNue !== 'inicio' || !nuevo.querySelector('[data-campo]'))) { entreCampos = false; }
-      if (entreCampos && VTB.modoObjetoActivo) { VTB.cambioCampo = { deObjeto: VTB.modoObjetoActivo() }; }
-
-      // 2 · El vuelo se prepara ANTES del cambio: la imagen ya cubre el sitio de la miniatura cuando el DOM cambia
-      var vuelo = null;
-      var puedeVolar = origen && ((tipoNue === 'proyecto' && !origen.deProyecto) || (tipoNue === 'inicio' && origen.deProyecto));
-      // ida desde una celda que muestra un objeto sin fondo: el objeto vuela al objeto de la carta (no a la imagen principal)
-      var objetoALaCarta = !!(puedeVolar && tipoNue === 'proyecto' && origen.desdeObjeto && origen.srcObjeto && nuevo.querySelector('.carta-arte:not(.es-sello) img'));
-      if (objetoALaCarta) { origen = { rect: origen.rect, src: origen.srcObjeto }; }
-      if (puedeVolar) { vuelo = prepararVuelo(origen.src, origen.rect, origen.srcObjeto, objetoALaCarta || !!origen.soloObjeto); await conLimite(vuelo.listo, 600); }
       if (tipoNue === 'inicio' && proyectoActualId) { VTB.volverA = proyectoActualId; }
       // al volver al inicio, la miniatura del proyecto pasa a mostrar la última imagen de la galería que se estaba viendo
       if (tipoNue === 'inicio' && imagenElegida) { VTB.fotoElegida = VTB.fotoElegida || {}; VTB.fotoElegida[imagenElegida.id] = { src: imagenElegida.src, ar: imagenElegida.ar }; }
       // «Vertebral» (la marca) y cualquier enlace al inicio sin parámetros abren el campo sin filtros; «atrás» conserva el que hubiera
-      VTB.reiniciarFiltro = tipoNue === 'inicio' && !opts.popstate && !opts.regreso && !entreCampos && !/[?&](filtro|modo)=/.test(new URL(url, location.href).search);
+      VTB.reiniciarFiltro = tipoNue === 'inicio' && !opts.popstate && !opts.regreso && !/[?&](filtro|modo)=/.test(new URL(url, location.href).search);
       // «Regresar» de la ficha: se recuerda la última vista que no era un proyecto (de ficha en ficha se conserva la primera)
       if (tipoNue === 'proyecto' && tipoAnt !== 'proyecto') { guardarOrigen({ url: urlAnt, lista: listaAnt }); }
 
-      // 3 · CAMBIO DE DOM
+      // CAMBIO DE DOM: la vista nueva entra con un único fundido (CSS .sitio-main.entra)
       desmontar();
       var inyectado = document.importNode(nuevo, true);
-      if (!puedeVolar && !entreCampos) { inyectado.classList.add('fuera'); }
+      if (!quieto) { inyectado.classList.add('entra'); inyectado.addEventListener('animationend', function () { inyectado.classList.remove('entra'); }, { once: true }); }
       anterior.replaceWith(inyectado);
       document.body.className = doc.body.className;
       document.title = doc.title;
       if (!opts.popstate && !opts.sinHistorial) { history.pushState({ vtb: 1 }, '', url); }
       // salto inmediato: con `scroll-behavior:smooth` en <html> la vista nueva se recorrería de abajo hacia arriba
       window.scrollTo({ top: opts.popstate && history.state && history.state.y && tipoNue !== 'proyecto' ? history.state.y : 0, left: 0, behavior: 'instant' });
-      // inicio ↔ proyectos: el campo viejo (ya pintado) se queda encima mientras las piezas nuevas se decodifican fuera del hilo principal,
-      // y luego se retira. Así no hay un cuadro en blanco ni una decodificación síncrona que congele el cursor.
-      var escenaVieja = entreCampos ? anterior.querySelector('[data-escena]') : null;
       montar(inyectado);
-      if (escenaVieja) {
-        var campoNue = inyectado.querySelector('[data-campo]'), escenaNue = campoNue && campoNue.querySelector('[data-escena]');
-        if (escenaNue) {
-          escenaVieja.removeAttribute('data-escena'); escenaVieja.setAttribute('aria-hidden', 'true');
-          escenaVieja.style.pointerEvents = 'none'; escenaVieja.style.zIndex = '1';
-          escenaNue.after(escenaVieja);
-          var imgsNue = [].slice.call(escenaNue.querySelectorAll('.campo-tile img'));
-          conLimite(Promise.all(imgsNue.map(function (im) { return im.decode ? im.decode().catch(function () {}) : Promise.resolve(); })), 700)
-            .then(function () { requestAnimationFrame(function () { escenaVieja.remove(); }); });
-        }
-      }
       anunciar(doc.title, inyectado);
       marcarMenu();
       if (VTB.medirCabecera) { VTB.medirCabecera(); }
-
-      // 4 · ENTRADA
-      if (vuelo) {
-        var destino = null, ocultar = null;
-        if (tipoNue === 'proyecto') {
-          var pv = inyectado.querySelector('.pv'), im = VTB.vistas.imagenActiva(inyectado);
-          var objCarta = objetoALaCarta ? inyectado.querySelector('.carta-arte img') : null;
-          if (pv && objCarta) {
-            pv.classList.add('preparando'); objCarta.style.visibility = 'hidden';
-            await conLimite(objCarta.decode ? objCarta.decode().catch(function () {}) : Promise.resolve(), 800);
-            destino = rectDe(objCarta); ocultar = function () { objCarta.style.visibility = ''; pv.classList.add('aparece'); pv.classList.remove('preparando'); };
-          } else if (pv && im) { pv.classList.add('preparando'); await conLimite(im.decode ? im.decode().catch(function () {}) : Promise.resolve(), 800); destino = rectDe(im); ocultar = function () { pv.classList.remove('preparando'); }; }
-        } else if (VTB.campo && proyectoActualId) {
-          var t = VTB.campo.rectDe(proyectoActualId);
-          if (t) {
-            // la miniatura recién creada aún puede no haber cargado: sin sus dimensiones reales el destino mediría 0 de ancho o de alto
-            if (t.img.decode) { await conLimite(t.img.decode().catch(function () {}), 600); }
-            destino = rectDe(t.img); t.img.style.visibility = 'hidden'; ocultar = function () { t.img.style.visibility = ''; };
-            if (t.img.closest('.es-objeto') !== null && !origen.soloObjeto) { await conLimite(vuelo.agregarObjetoFinal(t.img.currentSrc || t.img.src), 600); }   // la miniatura es un objeto: la foto se disuelve en él durante el vuelo
-          }
-        }
-        var fundir = !!(ocultar && destino && !objetoALaCarta && !(origen && (origen.srcObjeto || origen.soloObjeto)) && !vuelo.tieneFinal());
-        await vuelo.volar(destino, fundir ? { fundirAlFinal: true, alLlegar: ocultar } : {});
-        if (ocultar && !fundir) { ocultar(); }
-      } else {
-        await espera(30);
-        inyectado.classList.remove('fuera');
-      }
     } catch (err) {
       console.warn('Navegación normal:', err);
       location.href = url;

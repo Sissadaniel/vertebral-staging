@@ -511,7 +511,7 @@
     /* ───────── API para el router (volver desde una ficha) ───────── */
     VTB.campo = {
       // inicio ↔ proyectos: el router funde emblemas ↔ fotos al hacer clic, mientras carga la página nueva; devuelve lo que tarda
-      fundirA: function (valor) { if (enLista || modoObjeto === valor) { return 0; } clearTimeout(tLlegada); cambiarModo(valor); return quieto ? 0 : DUR_FUNDIDO + 5 * 22 + 40; },
+      fundirA: function (valor) { if (enLista || modoObjeto === valor) { return 0; } clearTimeout(tLlegada); cambiarModo(valor); return (quieto ? DUR_QUIETO : DUR_FUNDIDO + ESPERA_OLA) + 40; },
       rectDe: function (id) {
         if (enLista) {
           var pa = filaActiva && datos[parseInt(filaActiva.dataset.i, 10)];
@@ -536,20 +536,35 @@
       btnModo.setAttribute('aria-checked', modoObjeto ? 'true' : 'false');
       var rot = btnModo.querySelector('.campo-modo-t'); if (rot) { rot.textContent = modoObjeto ? 'Emblemas' : 'Imágenes'; }   // la palabra nombra lo que se muestra
     };
-    // fotos ↔ objetos: fundido cruzado. Una copia de la imagen anterior queda encima y se desvanece mientras la nueva aparece debajo.
-    // Sólo cambian las piezas que tienen objeto; el resto no se toca.
-    var DUR_FUNDIDO = 480;
-    var fundir = function (t) {
+    // fotos ↔ objetos: la imagen nueva «crece» desde la silueta de la anterior (o se recoge hasta ella) mientras la vieja se desvanece.
+    // Una copia de la imagen anterior queda encima; ambas se recortan con clip-path hacia/desde la caja visible de la otra, así el cambio se lee como
+    // una sola pieza que se transforma. Ola radial desde el centro de la pantalla. Sólo cambian las piezas que tienen objeto.
+    var DUR_FUNDIDO = 680, ESPERA_OLA = 260, DUR_QUIETO = 220;
+    var EASE_MORPH = 'cubic-bezier(.16,1,.3,1)', EASE_SALE = 'cubic-bezier(.4,0,.2,1)';
+    // caja realmente visible de una imagen (con object-fit:contain deja bandas vacías alrededor del objeto)
+    var cajaVisible = function (img, r, ajuste) {
+      var nw = img.naturalWidth, nh = img.naturalHeight;
+      if (ajuste !== 'contain' || !nw || !nh) { return { l: r.left, t: r.top, w: r.width, h: r.height }; }
+      var k = Math.min(r.width / nw, r.height / nh), w = nw * k, h = nh * k;
+      return { l: r.left + (r.width - w) / 2, t: r.top + (r.height - h) / 2, w: w, h: h };
+    };
+    var recorteHacia = function (v, caja) {     // inset() que deja visible sólo «v» dentro de la caja «caja» (porcentajes; nunca negativos)
+      var c = function (x) { return Math.max(0, x).toFixed(2) + '%'; };
+      return 'inset(' + c((v.t - caja.top) / caja.height * 100) + ' ' + c((caja.right - v.l - v.w) / caja.width * 100) + ' ' + c((caja.bottom - v.t - v.h) / caja.height * 100) + ' ' + c((v.l - caja.left) / caja.width * 100) + ')';
+    };
+    var fundir = function (t, espera) {
       var tok = t.tok = (t.tok || 0) + 1;
       if (t.fantasma) {                                   // interrumpido: se deshace el fundido en curso y la pieza queda en su estado final
         t.fantasma.remove(); t.fantasma = null; t.img.getAnimations().forEach(function (a) { a.cancel(); });
         t.img.style.opacity = ''; t.img.style.transition = '';
         ponerImagen(t.el, t.img, datos[t.i]); return;
       }
-      var op = parseFloat(getComputedStyle(t.img).opacity) || 1;
+      var cs = getComputedStyle(t.img), op = parseFloat(cs.opacity) || 1, ajusteAntes = cs.objectFit;
+      var rAntes = t.img.getBoundingClientRect(), vAntes = cajaVisible(t.img, rAntes, ajusteAntes);
+      var eraObjeto = t.el.classList.contains('es-objeto');
       var fantasma = t.img.cloneNode(false);              // copia exacta de la imagen actual (misma fuente y tamaño)
       fantasma.decoding = 'sync';                         // se pinta en el mismo cuadro: si no, un instante se vería el contenido nuevo y luego volvería el viejo
-      fantasma.style.gridArea = '1 / 1'; fantasma.setAttribute('aria-hidden', 'true');
+      fantasma.style.gridArea = '1 / 1'; fantasma.style.objectFit = ajusteAntes; fantasma.style.pointerEvents = 'none'; fantasma.setAttribute('aria-hidden', 'true');
       t.img.style.gridArea = '1 / 1';
       t.el.appendChild(fantasma); t.fantasma = fantasma;
       t.img.style.transition = 'none'; t.img.style.opacity = '0';   // la real nace invisible (sin transición CSS) hasta que arranque su fundido
@@ -557,21 +572,40 @@
       var listo = t.img.decode ? t.img.decode().catch(function () {}) : Promise.resolve();
       listo.then(function () {
         if (t.tok !== tok) { return; }
-        var opt = { duration: DUR_FUNDIDO, delay: (t.i % 6) * 22, easing: 'ease-in-out', fill: 'backwards' };
-        var ar = t.img.animate([{ opacity: 0 }, { opacity: op }], Object.assign({}, opt, { fill: 'both' }));
-        ar.onfinish = function () {                       // devolver el control a la hoja de estilos sin que salte ni se anime
+        var fin = function () {                           // devolver el control a la hoja de estilos sin que salte ni se anime
           if (t.tok !== tok) { return; }
-          t.img.style.opacity = ''; ar.cancel(); void t.img.offsetWidth; t.img.style.transition = '';   // cancel(): el fill 'both' terminado seguiría imponiendo la opacidad sobre la hoja de estilos
+          t.img.getAnimations().forEach(function (a) { a.cancel(); });   // un fill 'both' terminado seguiría imponiendo el estado sobre la hoja de estilos
+          t.img.style.opacity = ''; void t.img.offsetWidth; t.img.style.transition = '';
         };
-        var a = fantasma.animate([{ opacity: op }, { opacity: 0 }], Object.assign({}, opt, { fill: 'forwards' }));
-        a.onfinish = function () { if (t.fantasma === fantasma) { fantasma.remove(); t.fantasma = null; } };
+        var quita = function () { if (t.fantasma === fantasma) { fantasma.remove(); t.fantasma = null; } };
+        if (quieto) {                                     // movimiento reducido: sólo un fundido breve, sin recortes ni escalas
+          var o = { duration: DUR_QUIETO, easing: 'ease-out', fill: 'both' };
+          t.img.animate([{ opacity: 0 }, { opacity: op }], o).onfinish = fin;
+          fantasma.animate([{ opacity: op }, { opacity: 0 }], o).onfinish = quita; return;
+        }
+        var rDespues = t.img.getBoundingClientRect(), vDespues = cajaVisible(t.img, rDespues, getComputedStyle(t.img).objectFit);
+        var llegaObjeto = !eraObjeto;                     // el cambio es foto → emblema (o al revés)
+        var cEntra = recorteHacia(vAntes, rDespues), cSale = recorteHacia(vDespues, rAntes);
+        var base = { delay: espera || 0, fill: 'both' };
+        // entra: la silueta aparece rápido y la caja se abre (o, si es un emblema, se asienta con un ligero crecimiento)
+        t.img.animate([{ clipPath: llegaObjeto ? 'inset(0% 0% 0% 0%)' : cEntra }, { clipPath: 'inset(0% 0% 0% 0%)' }], Object.assign({ duration: DUR_FUNDIDO, easing: EASE_MORPH }, base));
+        t.img.animate([{ opacity: 0 }, { opacity: op }], Object.assign({ duration: Math.round(DUR_FUNDIDO * 0.55), easing: 'ease-out' }, base));
+        if (llegaObjeto) { t.img.animate([{ transform: 'scale(.9)' }, { transform: 'scale(1)' }], Object.assign({ duration: DUR_FUNDIDO, easing: EASE_MORPH }, base)).onfinish = fin; }
+        else { t.img.animate([{ transform: 'scale(1)' }, { transform: 'scale(1)' }], Object.assign({ duration: DUR_FUNDIDO }, base)).onfinish = fin; }
+        // sale: la anterior se recoge hacia la silueta de la nueva mientras se desvanece, más rápido de lo que la otra entra
+        var dSale = Math.round(DUR_FUNDIDO * 0.7);
+        fantasma.animate([{ clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: llegaObjeto ? cSale : 'inset(0% 0% 0% 0%)' }], Object.assign({ duration: dSale, easing: EASE_SALE }, base));
+        fantasma.animate([{ opacity: op, transform: 'scale(1)' }, { opacity: 0, transform: eraObjeto ? 'scale(.94)' : 'scale(1)' }], Object.assign({ duration: dSale, easing: EASE_SALE }, base)).onfinish = quita;
       });
     };
     var cambiarModo = function (valor) {
       if (modoObjeto === valor) { return; }
       modoObjeto = valor; pintarModo();
+      var cx = innerWidth / 2, cy = innerHeight / 2, maxD = Math.hypot(cx, cy) || 1;
       tiles.forEach(function (t) {
-        if (quieto || !datos[t.i].objeto) { ponerImagen(t.el, t.img, datos[t.i]); } else { fundir(t); }
+        if (!datos[t.i].objeto) { ponerImagen(t.el, t.img, datos[t.i]); return; }
+        var r = t.el.getBoundingClientRect();
+        fundir(t, quieto ? 0 : Math.min(1, Math.hypot(r.left + r.width / 2 - cx, r.top + r.height / 2 - cy) / maxD) * ESPERA_OLA);
       });
     };
     if (btnModo) {
@@ -735,33 +769,23 @@
     if (mapa && !volverMatch) { centrarGrupo(); }
     aplicar(); pintarZoom(); sincronizar(); actualizarFoco();
 
-    if (cambio && mamp && !quieto && VTB.cajasCampo) {
-      var cajas = VTB.cajasCampo;
+    // llegada desde el otro campo: cada pieza viaja desde donde estaba su imagen hasta su sitio. Las animaciones nacen en pausa (en su primer cuadro, tapadas por el campo viejo)
+    // y el router las suelta en el mismo cuadro en que retira el campo viejo, para que el relevo sea invisible. Sin router (o si tarda), arrancan solas.
+    var llegada = VTB.llegada = { anims: [], jugado: false, play: function () { if (llegada.jugado) { return; } llegada.jugado = true; llegada.anims.forEach(function (a) { try { a.play(); } catch (e) {} }); } };
+    if (cambio && !quieto && VTB.cajasCampo) {
+      var cajas = VTB.cajasCampo, cx0 = innerWidth / 2, cy0 = innerHeight / 2, maxD0 = Math.hypot(cx0, cy0) || 1;
       tiles.forEach(function (t) {
-        var a = cajas[datos[t.i].id], b = t.el.getBoundingClientRect();
-        if (a) {
+        var a = cajas[datos[t.i].id], er = t.el.getBoundingClientRect(), b = t.img.getBoundingClientRect(), an;
+        if (a && b.width && b.height) {
           delete cajas[datos[t.i].id];
-          t.el.animate([{ transformOrigin: '0 0', transform: 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px) scale(' + (a.width / b.width) + ',' + (a.height / b.height) + ')' }, { transformOrigin: '0 0', transform: 'none' }], { duration: 750, easing: EASE });
-        } else { t.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 150, fill: 'backwards' }); }
+          var ox = b.left - er.left, oy = b.top - er.top, dist = Math.min(1, Math.hypot(b.left + b.width / 2 - cx0, b.top + b.height / 2 - cy0) / maxD0);
+          an = t.el.animate([{ transformOrigin: ox + 'px ' + oy + 'px', transform: 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px) scale(' + (a.width / b.width) + ',' + (a.height / b.height) + ')' }, { transformOrigin: ox + 'px ' + oy + 'px', transform: 'none' }], { duration: 780, delay: Math.round(dist * 140), easing: 'cubic-bezier(.65,0,.2,1)', fill: 'backwards' });
+        } else { an = t.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 260, fill: 'backwards' }); }
+        an.pause(); llegada.anims.push(an);
       });
+      var tl = setTimeout(llegada.play, 1500); limpiezas.push(function () { clearTimeout(tl); });
     }
     VTB.cajasCampo = null;
-    if (!cambio && (!vistaGuardada || !volverA)) {
-      if (!quieto) {
-        // aparición: las piezas surgen desde el centro hacia afuera
-        campo.classList.add('intro');
-        tiles.forEach(function (t) {
-          var r = t.el.getBoundingClientRect(), d = Math.hypot(r.left + r.width / 2 - (W / 2), r.top + r.height / 2 - (H / 2 + escena.getBoundingClientRect().top));
-          t.img.style.transitionDelay = Math.min(900, d * 0.9) + 'ms';
-        });
-        requestAnimationFrame(function () { requestAnimationFrame(function () {
-          campo.classList.remove('intro');
-          setTimeout(function () { tiles.forEach(function (t) { t.img.style.transitionDelay = ''; }); }, 1900);
-        }); });
-      }
-    }
-
-
     // el panel no empieza vacío: muestra el proyecto que queda al centro (o al que se vuelve)
     if (cambio && panel) { panel.style.transition = 'none'; }        // llegada desde el otro campo: el panel ya estaba lleno, no se vuelve a fundir
     // inicio ↔ proyectos: el panel NO hereda el proyecto que se mostraba; empieza vacío con el lema, como en una carga normal
@@ -876,9 +900,9 @@
     limpiezas.push(function () { document.body.style.backgroundPosition = ''; document.body.style.transition = ''; parar(); if (raf) { cancelAnimationFrame(raf); } VTB.campo = null; });
     return function () {
       vistaGuardada = { ox: ox, oy: oy, escala: escala, v: esProyectos }; panelGuardado = panelId;
-      if (!mamp) {                                             // dónde estaba cada pieza, por si lo siguiente es Proyectos
+      if (!enLista) {                                          // dónde estaba cada pieza (su imagen), por si lo siguiente es el otro campo: las nuevas viajan desde ahí
         VTB.cajasCampo = {};
-        tiles.forEach(function (t) { var r = t.img.getBoundingClientRect(); if (r.width && r.right > 0 && r.left < window.innerWidth) { VTB.cajasCampo[datos[t.i].id] = r; } });
+        tiles.forEach(function (t) { var r = t.img.getBoundingClientRect(); if (r.width && r.right > 0 && r.left < window.innerWidth && r.bottom > 0 && r.top < window.innerHeight) { VTB.cajasCampo[datos[t.i].id] = r; } });
       }
       limpiezas.forEach(function (f) { f(); });
     };

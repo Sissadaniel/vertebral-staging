@@ -31,10 +31,10 @@ body.con-campo .pie,body.con-campo .subpie{display:none}
 .campo-zoom-pct{position:absolute;right:0;top:calc(100% + 6px);font-size:12px;letter-spacing:.08em;color:var(--texto-suave);font-variant-numeric:tabular-nums}
 /* imagen que vuela entre vistas (FLIP): fija sobre todo, sin recibir eventos */
 .vtb-hero{position:fixed;z-index:200;margin:0;pointer-events:none;object-fit:cover;transform-origin:0 0;will-change:transform}
-/* cambio de vista sin cortes: el contenido sale y entra por opacidad */
-.sitio-main{transition:opacity .3s ease}
-.sitio-main.fuera{opacity:0}
-@media (prefers-reduced-motion:reduce){ .campo-tile img{transition:none} .sitio-main{transition:none} }
+/* cambio de página: una sola animación, la vista nueva entra con un fundido (ease-out) */
+.sitio-main.entra{animation:vtb-entra .45s cubic-bezier(0,0,.2,1) both}
+@keyframes vtb-entra{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){ .campo-tile img{transition:none} }
 /* con la barra de administración visible (solo editores con sesión iniciada) */
 body.admin-bar .campo{height:calc(100svh + 2 * var(--extra) - var(--wp-admin--admin-bar--height,0px))}
 body.admin-bar .pv{height:calc(100svh - var(--header-alto) - var(--wp-admin--admin-bar--height,0px))}
