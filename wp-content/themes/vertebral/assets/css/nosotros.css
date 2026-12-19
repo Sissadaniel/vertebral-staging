@@ -1,0 +1,97 @@
+/* ───────── Nosotros (maqueta del cliente del 27 nov) ─────────
+   Escritorio ≥900 px: medidas tomadas de la maqueta a 1600 px de ancho (1 vw = 16 px de la maqueta).
+   Apertura (fundadores, manifiesto, equipo) posicionada en vw; Premios con la foto del estudio fija (sticky)
+   mientras pasa la lista; [Emblemas] en rejilla. En móvil, una sola columna. */
+.pagina-nosotros{max-width:none;padding:0;margin:0}
+.nos{display:flex;flex-direction:column;gap:28px;padding:20px var(--gutter) 64px;color:var(--texto)}
+.nos figure{margin:0}
+.nos-img{display:block;width:100%;height:auto}
+.nos-triangulo{display:block;width:clamp(18px,1.9vw,30px);aspect-ratio:1.1;appearance:none;border:0;padding:0;cursor:pointer;background:var(--texto);clip-path:polygon(0 0,100% 0,50% 100%)}
+.nos-triangulo:hover{background:var(--acento)}
+.nos-triangulo:focus-visible{clip-path:none;outline:2px solid var(--acento);outline-offset:3px}
+.nos-aao{margin:0;font-family:var(--mono);font-size:11px;letter-spacing:.14em;line-height:1.35;text-transform:uppercase}
+.nos-pie-foto{margin:-18px 0 0;font-family:var(--mono);font-size:11px;letter-spacing:.14em;line-height:1.5}
+.nos-manifiesto p,.nos-emblemas-texto p,.nos-anteriores p{font-family:var(--cuerpo);font-size:14px;line-height:1.55;letter-spacing:.03em;margin:0}
+.nos-manifiesto p+p,.nos-emblemas-texto p+p{margin-top:1.6em}
+.nos-equipo{list-style:none;margin:0;padding:0;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;line-height:1.5}
+.nos-equipo li{display:grid;grid-template-columns:1.15fr 1fr;column-gap:2.3vw;color:rgb(0 0 0 / .45);transition:color .25s ease}
+.nos-equipo li:hover{color:#000}
+.nos-equipo .nos-nombre,.nos-equipo .nos-rol{text-align:right}
+.nos-rol{text-transform:lowercase}
+.nos-equipo span{white-space:nowrap}
+
+/* títulos de sección: mono, mayúsculas */
+.nos-premios h2,.nos-emblemas h2,.nos-anteriores h2{margin:0 0 1.4em;font-family:var(--mono);font-weight:400;font-size:16px;letter-spacing:.14em;text-transform:uppercase;line-height:1.2}
+.nos-emblemas h2{font-size:18px;letter-spacing:.1em}
+
+/* Premios */
+.nos-premios{display:flex;flex-direction:column;gap:28px}
+.nos-estudio-foto .nos-img,.nos-pabellon-foto .nos-img{filter:grayscale(1)}
+.nos-premios h2 button{appearance:none;background:none;border:0;padding:0;margin:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;cursor:pointer;display:flex;gap:1.4em;align-items:baseline}
+.nos-premios h2 i{font-style:normal;transition:transform .3s var(--salida)}
+.nos-premios h2 button[aria-expanded="true"] i{transform:rotate(45deg)}
+.nos-premios h2 button:hover,.nos-premios h2 button[aria-expanded="true"]{color:var(--acento)}
+.nos-premios ul{list-style:none;margin:0;padding:0}
+.nos-premios li{font-family:var(--cuerpo);font-weight:300;font-size:14px;line-height:1.35;letter-spacing:.02em;transition:color .2s ease}
+.nos-premio-det{display:none;color:rgb(0 0 0 / .45)}
+.nos-premios-texto.abierto .nos-premio-det{display:block}
+.nos-premios-texto.abierto li:hover,.nos-premios-texto.abierto li:hover .nos-premio-det{color:var(--acento)}
+.nos-premios li:hover{color:var(--acento)}
+
+/* Emblemas y estudio */
+.nos-emblemas,.nos-estudio{display:flex;flex-direction:column;gap:28px}
+.nos-emblema{margin-top:2.6em!important}
+.nos-anteriores p{font-weight:300;line-height:1.4;text-align:justify}
+.nos-catedral{margin:0;font-family:var(--mono);font-weight:400;font-size:18px;letter-spacing:.14em;line-height:1.35;text-transform:none}
+.nos-piedra{width:40%;max-width:220px;align-self:center}
+
+@media (min-width:900px){
+  .nos{display:block;position:relative;padding:max(49.4vw,calc(100svh - var(--header-alto,76px) + 12px)) 0 2vw}
+  .nos-triangulo{position:absolute;left:var(--margen-borde,20px);top:2.6vw;width:1.9vw}
+  .nos>.nos-aao{position:absolute;left:var(--margen-borde,20px);top:max(44.6vw,calc(100svh - var(--header-alto,76px) - 58px))}
+  .nos-fundadores{position:absolute;left:var(--margen-borde,20px);top:6.25vw;width:23.5vw;height:35.2vw}
+  .nos-fundadores .nos-img{height:100%;object-fit:cover}
+  .nos-pie-foto{position:absolute;left:var(--margen-borde,20px);top:42.3vw;margin:0;font-size:clamp(9px,.7vw,14px)}
+  /* el manifiesto se ancla por abajo al pie de la foto: si el texto crece, crece hacia arriba */
+  .nos-manifiesto{position:absolute;left:28.4vw;top:41.45vw;width:16.3vw;transform:translateY(-100%)}
+  .nos-equipo{position:absolute;right:var(--margen-borde,20px);top:14.5vw;font-size:clamp(8px,.69vw,13px);line-height:1.72}
+  .nos-equipo-foto{position:absolute;left:60.6vw;right:0;top:27.25vw;height:22.15vw}
+  .nos-equipo-foto .nos-img{height:100%;object-fit:cover}
+
+  .nos-manifiesto p,.nos-emblemas-texto p,.nos-anteriores p,.nos-premios li{font-size:clamp(11px,.875vw,18px)}
+  .nos-premios h2,.nos-anteriores h2{font-size:clamp(12px,1.1vw,22px)}
+  .nos-emblemas h2{font-size:clamp(14px,1.35vw,26px)}
+
+  .nos-premios{display:grid;grid-template-columns:27.6vw 1fr;column-gap:2.5vw;align-items:start;padding:.75vw var(--margen-borde,20px) 8vw 0;margin-left:0}
+  .nos-estudio-foto{position:sticky;top:8.4vw}
+  .nos-premios-texto{padding-top:4.2vw}
+  .nos-premios h2{margin-bottom:2vw}
+  .nos-premios li{display:grid;grid-template-columns:30vw 1fr;column-gap:1.5vw;line-height:1.4}
+  .nos-premios-texto.abierto .nos-premio-det{display:block}
+  .nos-premios li .nos-premio-det{animation:nos-det .35s ease}
+
+  .nos-emblemas{display:grid;gap:0;grid-template-columns:27.6vw 1fr;align-items:end;margin-bottom:8vw}
+  .nos-emblemas h2{grid-column:1;grid-row:1;align-self:end;margin:0 0 1.2em var(--margen-borde,20px)}
+  .nos-emblemas-texto{grid-column:1;grid-row:2;align-self:start;padding:0 5vw 0 var(--margen-borde,20px)}
+  .nos-emblemas{grid-template-rows:25vw auto}
+  .nos-emblemas-texto p+p{margin-top:1.4em}
+  .nos-emblemas-foto{grid-column:2;grid-row:1 / 3;align-self:start}
+
+  /* estudio: medidas de la maqueta (pág. 46) */
+  .nos-estudio{display:block;position:relative;height:47.6vw}
+  .nos-estudio>*{position:absolute;margin:0}
+  .nos-estudio .nos-img{width:100%;height:100%;object-fit:cover}
+  .nos-pabellon-foto{left:var(--margen-borde,20px);top:0;width:calc(27.6vw - var(--margen-borde,20px));height:16.3vw}
+  .nos-anteriores{left:var(--margen-borde,20px);top:18.6vw;width:calc(27.6vw - var(--margen-borde,20px))}
+  .nos-anteriores h2{margin-bottom:1.2vw;white-space:nowrap}
+  .nos-anteriores p{font-size:clamp(10px,.8vw,16px)}
+  .nos-estudio .nos-piedra{left:16.9vw;bottom:0;width:10.4vw;max-width:none}
+  .nos-estudio .nos-piedra .nos-img{height:auto}
+  .nos-catedral{left:39vw;bottom:0;white-space:nowrap;font-size:clamp(14px,1.15vw,22px)}
+  .nos-mini{left:55.7vw;width:10.25vw;height:15.35vw}
+  .nos-mini-1{top:0}.nos-mini-2{top:16.1vw}.nos-mini-3{top:32.2vw}
+  .nos-catedral-foto{left:66.7vw;right:var(--margen-borde,20px);top:0;height:47.55vw}
+  .nos-aao-fin{left:var(--margen-borde,20px);bottom:0}
+}
+@keyframes nos-det{from{opacity:0;transform:translateX(-8px)}}
+@media (prefers-reduced-motion:reduce){.nos-premios li .nos-premio-det{animation:none}.nos-premios h2 i{transition:none}}

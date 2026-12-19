@@ -1,0 +1,570 @@
+/* Portada: campo infinito de proyectos (arrastre con inercia, zoom hacia el cursor, regla de zoom). */
+
+body.con-campo{overflow:hidden}
+body.con-campo header.top::before{opacity:0;transition:none}   /* sin fundido al entrar al inicio: con la mezcla por diferencia, el fondo crema aún visible se veía negro unos instantes */
+body.con-campo .pie,body.con-campo .subpie{display:none}
+.campo{--extra:36px;position:relative;height:calc(100svh + 2 * var(--extra));margin:calc(-1 * (var(--header-alto) + var(--extra))) 0 calc(-1 * var(--extra));overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background:transparent}
+.campo.arrastrando{cursor:grabbing}
+.campo-escena{position:absolute;inset:0}
+.campo-rejilla{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+
+.campo-tile{position:absolute;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;cursor:pointer;text-decoration:none}
+.campo-tile img{display:block;max-width:84%;max-height:76%;width:auto;height:auto;object-fit:contain;pointer-events:none;
+  filter:drop-shadow(0 0 0 rgba(0,0,0,0));opacity:.82;transform:scale(calc(var(--k,1) * var(--v,1)));
+  transition:opacity .45s var(--salida),transform .4s var(--salida)}   /* la sombra (filter) NO se anima: animarla sobre la rejilla transformada dejaba restos de pintura tras el hover */
+.campo-tile.foco{z-index:2}
+.campo-tile.foco img{filter:drop-shadow(0 6px 14px rgba(0,0,0,.16));opacity:1;--k:1.22}
+.campo.intro .campo-tile img{opacity:0}
+.campo.saliendo .campo-tile:not(.elegida) img{opacity:0;transition:opacity .35s ease}
+.campo-tile.elegida img{opacity:1;filter:none}
+
+.campo-zoom{position:absolute;left:50%;bottom:calc(28px + var(--extra));width:min(560px,80vw);height:46px;transform:translateX(-50%);transition:opacity .35s ease;cursor:pointer}
+.campo-zoom[hidden]{display:none}
+.regla{position:absolute;inset:0;pointer-events:none;
+  background:
+    repeating-linear-gradient(90deg,var(--texto) 0 1px,transparent 1px calc(100% / 10)) 0 0/100% 100% no-repeat,
+    repeating-linear-gradient(90deg,var(--texto) 0 1px,transparent 1px 7px) 0 50%/100% 52% no-repeat}
+.regla::after{content:"";position:absolute;right:0;top:0;bottom:0;width:1px;background:var(--texto)}
+.regla-pulgar{position:absolute;top:50%;left:calc(var(--z,.3) * 100%);width:9px;height:9px;border-radius:50%;background:var(--texto);transform:translate(-50%,-50%)}
+.campo-zoom input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.campo-zoom:focus-within .regla{outline:2px solid var(--acento-texto);outline-offset:4px}
+.campo-zoom-pct{position:absolute;right:0;top:calc(100% + 6px);font-size:12px;letter-spacing:.08em;color:var(--texto-suave);font-variant-numeric:tabular-nums}
+/* imagen que vuela entre vistas (FLIP): fija sobre todo, sin recibir eventos */
+.vtb-hero{position:fixed;z-index:200;margin:0;pointer-events:none;object-fit:cover;transform-origin:0 0;will-change:transform}
+/* cambio de vista sin cortes: el contenido sale y entra por opacidad */
+.sitio-main{transition:opacity .3s ease}
+.sitio-main.fuera{opacity:0}
+@media (prefers-reduced-motion:reduce){ .campo-tile img{transition:none} .sitio-main{transition:none} }
+/* con la barra de administración visible (solo editores con sesión iniciada) */
+body.admin-bar .campo{height:calc(100svh + 2 * var(--extra) - var(--wp-admin--admin-bar--height,0px))}
+body.admin-bar .pv{height:calc(100svh - var(--header-alto) - var(--wp-admin--admin-bar--height,0px))}
+
+/* Filtro de la portada: botón arriba a la derecha y cajón lateral */
+.campo-barra{position:absolute;top:calc(var(--header-alto) + var(--extra) + 18px);right:var(--gutter);z-index:5;display:flex;align-items:center;gap:10px;transition:opacity .35s ease}
+.campo.saliendo .campo-barra{opacity:0;pointer-events:none}
+.campo-filtro{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--texto);background:var(--papel);border:1px solid var(--linea);padding:9px 14px;line-height:1;cursor:pointer;box-shadow:0 1px 0 rgb(var(--texto-rgb) / .1),0 8px 16px -10px rgb(var(--texto-rgb) / .45);transition:opacity .35s ease,background .2s ease,color .2s ease;font-family:var(--mono)}
+.campo-filtro:hover{background:var(--texto);color:var(--crema);border-color:var(--texto)}
+:root{--naranja:#f74f14}   /* naranja oscuro del toggle y del triángulo de filtro */
+.campo-filtro-sello{width:18px;height:18px;object-fit:contain;display:block;transition:filter .2s ease}
+.campo-filtro:hover .campo-filtro-sello{filter:brightness(.8)}
+.campo-filtro-n{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:var(--acento-texto);color:var(--crema);font-size:12px;letter-spacing:0;padding:0 5px}
+.campo.saliendo .campo-filtro{opacity:0;pointer-events:none}
+.campo-fondo{position:fixed;inset:0;z-index:118;background:rgb(var(--texto-rgb) / .32);opacity:0;transition:opacity .3s ease;cursor:default}
+.campo-fondo.abierto{opacity:1}
+.campo-cajon{position:fixed;top:0;right:0;bottom:0;z-index:119;width:min(380px,90vw);display:flex;flex-direction:column;background:var(--crema);border-left:1px solid var(--linea);box-shadow:-18px 0 40px -24px rgb(var(--texto-rgb) / .55);transform:translateX(100%);transition:transform .32s var(--salida);cursor:default}
+.campo-cajon.abierto{transform:none}
+.campo-cajon[hidden],.campo-fondo[hidden]{display:none}
+.campo-cajon-cab{display:flex;align-items:center;justify-content:space-between;padding:22px 24px 16px;border-bottom:1px solid var(--linea)}
+.campo-cajon-cab h2{margin:0;font-size:12px;font-weight:400;letter-spacing:.1em;text-transform:uppercase;font-family:var(--mono)}
+.campo-cajon-cerrar{font:inherit;font-size:26px;line-height:1;background:none;border:0;color:var(--texto);cursor:pointer;padding:2px 8px}
+.campo-cajon-cerrar:hover{color:var(--acento-texto)}
+.campo-cajon-cuerpo{flex:1;overflow:auto;padding:22px 24px;display:grid;align-content:start;gap:28px}
+.campo-cajon .filtro-grupo{flex-direction:column;align-items:flex-start;gap:10px}
+.campo-cajon .filtro-grupo .filtro-rotulo{min-width:0;width:100%}
+.campo-cajon .filtro-grupo{flex-direction:row;flex-wrap:wrap}
+.campo-cajon-vacio{margin:0;font-size:13px;color:var(--acento-texto)}
+.campo-cajon-pie{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 24px 22px;border-top:1px solid var(--linea)}
+.campo-cajon-cuenta{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--texto-suave);font-family:var(--mono)}
+.campo.filtrando .campo-rejilla{opacity:0}
+.campo-rejilla{transition:opacity .35s ease}
+@media (prefers-reduced-motion:reduce){ .campo-cajon,.campo-fondo,.campo-rejilla{transition:none} }
+.campo-filtro-n[hidden]{display:none}
+
+.campo-modo{display:inline-flex;align-items:center;gap:10px;font:inherit;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--texto);background:var(--papel);border:1px solid var(--linea);padding:9px 12px;line-height:1;cursor:pointer;box-shadow:0 1px 0 rgb(var(--texto-rgb) / .1),0 8px 16px -10px rgb(var(--texto-rgb) / .45);font-family:var(--mono)}
+.campo-modo-pista{position:relative;display:block;width:36px;height:20px;border-radius:10px;border:1px solid var(--naranja);background:transparent;transition:background .25s ease}
+.campo-modo-pista i{position:absolute;top:1px;left:1px;width:16px;height:16px;border-radius:50%;background:url(../marca/sello-textura.webp) 38% 46%/260% no-repeat var(--naranja);box-shadow:0 0 0 1.5px var(--naranja),0 1px 3px rgb(var(--texto-rgb) / .45);transition:transform .25s var(--salida)}
+.campo-modo[aria-checked="true"] .campo-modo-pista{background:var(--naranja)}
+.campo-modo[aria-checked="true"] .campo-modo-pista i{transform:translateX(16px);box-shadow:0 0 0 1.5px var(--papel-claro),0 1px 3px rgba(0,0,0,.5)}
+.campo-modo:hover{border-color:var(--texto)}
+.campo-modo:focus-visible,.campo-filtro:focus-visible{outline:2px solid var(--acento-texto);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){ .campo-modo-pista,.campo-modo-pista i{transition:none} }
+
+/* proyectos fuera del filtro: transparencia muy marcada (conservan su color), sin interacción */
+.campo-tile.fuera{pointer-events:none;cursor:default}
+.campo-tile.fuera img{opacity:.12;filter:drop-shadow(0 0 0 rgba(0,0,0,0));--k:1}
+
+/* distorsión ligera por celda (translate/scale individuales): al entrar a un proyecto la pieza elegida se endereza para que el vuelo sea continuo */
+.campo-tile{transition:translate .5s var(--salida),scale .5s var(--salida)}
+.campo-tile.elegida{translate:0 0!important;scale:1!important}
+@media (prefers-reduced-motion:reduce){ .campo-tile{transition:none} }
+
+/* Vista previa de la foto que acompaña al puntero sobre las celdas con objeto */
+.campo-previa{position:absolute;left:0;top:0;z-index:5;width:clamp(190px,24vw,360px);aspect-ratio:var(--ar,1.5);max-height:50vh;pointer-events:none;opacity:0;
+  box-shadow:0 1px 0 rgb(var(--texto-rgb) / .14),0 18px 34px -14px rgb(var(--texto-rgb) / .55);background:var(--papel);transition:opacity .2s ease;will-change:transform}
+.campo-previa.visible{opacity:1}
+.campo-previa img{display:block;width:100%;height:100%;object-fit:cover}
+@media (hover:none){.campo-previa{display:none}}
+@media (prefers-reduced-motion:reduce){.campo-previa{transition:none}}
+.campo-previa-anio{position:absolute;right:10px;bottom:10px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;line-height:1;color:var(--papel-tinta);background:var(--papel);padding:4px 7px}
+.campo-previa-nombre{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 70px);font-family:var(--mono);font-size:clamp(11px,.95vw,14px);line-height:1.15;background:var(--papel);color:var(--papel-tinta);padding:5px 11px 6px;transform:none;box-shadow:0 1px 0 rgb(var(--texto-rgb) / .14),0 8px 14px -8px rgb(var(--texto-rgb) / .6)}
+.campo-previa-nombre .letra{display:inline-block;transform:none}
+.campo-previa-nombre .palabra{display:inline-block;white-space:nowrap}
+
+/* al cambiar el filtro, las celdas actuales se desvanecen antes de entrar el grupo de resultados */
+.campo.reagrupando .campo-tile img{opacity:0;transition:opacity .26s ease;transition-delay:0s!important}
+
+/* escritorio: toggle y filtro viven en la fila de la cabecera, a la izquierda del burger (misma posición en inicio y proyectos) */
+@media (min-width:900px){
+  .campo-barra,.listado-abrir{position:fixed;top:calc(var(--header-alto) + 6px);right:var(--gutter);z-index:40;height:40px}
+  .campo-barra{display:flex;align-items:center;gap:10px}
+}
+
+/* el campo ocupa toda la pantalla, por debajo de la cabecera (que deja pasar el puntero), y se pasa un poco por arriba y por abajo */
+body.con-campo header.top{pointer-events:none}
+body.con-campo header.top > *{pointer-events:auto}
+
+/* filtro y toggle sin decoración (sin fondo, borde ni sombra): solo texto + glifo */
+.campo-filtro,.campo-modo{background:none!important;border:0!important;box-shadow:none!important;padding:0 6px}
+.campo-filtro:hover,.campo-modo:hover{background:none!important;color:var(--acento-texto)}
+.campo-filtro:hover .campo-filtro-sello{filter:none}
+
+/* inicio: logo, «Menú», «Filtrar» y «Objetos» se mezclan por diferencia con lo que pasa por debajo (blanco → oscuro sobre crema, claro sobre un objeto oscuro) */
+body.con-campo .wp-block-template-part:has(> header.top):not(:has(.is-menu-open)){mix-blend-mode:difference}
+body.con-campo header.top:not(:has(.is-menu-open)) .marca-logo{background:#fff}
+body.con-campo header.top:not(:has(.is-menu-open)) .wp-block-navigation__responsive-container-open{color:#fff}
+body.con-campo .campo-modo-t,body.con-campo .campo-filtro > span:first-child{color:#fff;mix-blend-mode:difference}
+body.con-campo .campo-modo:hover,body.con-campo .campo-filtro:hover{color:#fff}
+
+
+/* toggle apagado: la pista lleva fondo (si no, quedaba un contorno vacío) */
+body.con-campo .wp-block-template-part:has(> header.top){pointer-events:none}
+
+/* filtros activos (cajón de home y listado) */
+.filtros-activos{display:grid;gap:10px;padding-bottom:18px;margin-bottom:6px;border-bottom:1px solid var(--linea)}
+.filtros-activos[hidden]{display:none}
+.filtros-activos-cab{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.filtros-activos-lista{display:flex;flex-wrap:wrap;gap:8px}
+.filtro-activo{display:inline-flex;align-items:center;gap:8px;font:inherit;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;line-height:1;color:var(--crema);background:var(--texto);border:1px solid var(--texto);border-radius:999px;padding:8px 8px 8px 14px;cursor:pointer;transition:background .2s ease,border-color .2s ease}
+.filtro-activo i{font-style:normal;font-size:15px;line-height:1;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgb(var(--crema-rgb) / .18)}
+.filtro-activo:hover{background:var(--acento-texto);border-color:var(--acento-texto)}
+.filtro-activo:focus-visible{outline:2px solid var(--acento-texto);outline-offset:2px}
+.filtros-quitar{font:inherit;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--acento-texto);background:none;border:0;border-bottom:1px solid currentColor;padding:0 0 2px;cursor:pointer}
+.filtros-quitar:hover{color:var(--texto)}
+
+/* inicio: el menú en línea también se mezcla por diferencia (blanco) y la barra Objetos/Filtrar va en una sola fila bajo el menú, con la tipografía de «Menú» */
+body.con-campo header.top:not(:has(.is-menu-open)) .wp-block-navigation a{color:#fff}
+.campo-barra{flex-wrap:nowrap;white-space:nowrap;gap:18px}
+.campo-filtro,.campo-modo{font-size:10px!important;font-weight:700!important;letter-spacing:.14em!important}
+@media (min-width:900px){
+  body.con-campo .campo-barra{position:absolute;z-index:auto;top:calc(var(--header-alto) + var(--extra) + 6px)}
+}
+
+/* lema de la portada, esquina inferior izquierda: tres líneas en mayúsculas mono, negrita y espaciado amplio (se mezcla por diferencia como el logo) */
+.campo-lema{position:absolute;left:var(--margen-borde,20px);bottom:calc(var(--extra) + clamp(18px,3vh,32px));z-index:4;margin:0;pointer-events:none;display:flex;flex-direction:column;font-family:var(--mono);font-weight:400;font-size:clamp(12px,1.4vw,18px);line-height:1.25;letter-spacing:.05em;text-transform:uppercase;color:#fff;mix-blend-mode:difference}
+.campo.saliendo .campo-lema{opacity:0;transition:opacity .35s ease}
+
+/* interruptor del campo: un círculo que se enciende (relleno naranja = emblemas) o se apaga (solo contorno = imágenes) */
+.campo-modo-pista{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--naranja);background:transparent;transition:background .25s ease}
+.campo-modo-pista i{display:none}
+.campo-modo[aria-checked="true"] .campo-modo-pista{background:var(--naranja)}
+.campo-modo[aria-checked="false"] .campo-modo-pista{background:transparent}
+
+/* «Tablero…» debajo de «Filtrar»; el círculo encendido lleva la textura de pincel del triángulo */
+.campo-barra,body.con-campo .campo-barra{flex-direction:column-reverse!important;align-items:flex-end;gap:10px;height:auto!important}
+.campo-modo[aria-checked="true"] .campo-modo-pista{background:url(../marca/sello-textura.webp) 38% 46%/260% no-repeat var(--naranja)}
+
+/* vista previa del puntero: foto + título en mono mayúsculas + lugar/tipología (izquierda) y año en cursiva (derecha), sin tarjeta */
+.campo-previa{display:flex;flex-direction:column;aspect-ratio:auto;max-height:none;width:clamp(240px,26vw,420px);background:none;box-shadow:none}
+.campo-previa img{width:100%;height:auto;aspect-ratio:var(--ar,1.5);max-height:50vh;object-fit:cover}
+.campo-previa-nombre,.campo-previa-pie,.campo-previa-datos,.campo-previa-anio{position:static}
+.campo-previa-nombre{max-width:none;background:none;box-shadow:none;padding:0;margin-top:clamp(10px,1.2vw,16px);font-family:var(--mono);font-size:clamp(17px,1.9vw,28px);line-height:1.1;letter-spacing:.08em;text-transform:uppercase;color:var(--texto)}
+.campo-previa-pie{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:clamp(8px,1vw,14px)}
+.campo-previa-datos{display:flex;flex-direction:column;font-family:var(--cuerpo);font-size:clamp(13px,1.2vw,17px);line-height:1.3;text-transform:lowercase;color:var(--texto)}
+.campo-previa-anio{background:none;padding:0;font-family:var(--cuerpo);font-style:italic;font-size:clamp(13px,1.2vw,17px);letter-spacing:0;line-height:1.3;color:var(--texto)}
+/* franja de papel bajo la foto para que el texto se lea sobre los objetos */
+.campo-previa-nombre,.campo-previa-pie{background:var(--crema)}
+.campo-previa-nombre{margin-top:0;padding:clamp(10px,1.2vw,16px) 0 0}
+.campo-previa-pie{margin-top:0;padding:clamp(8px,1vw,14px) 0 clamp(8px,1vw,12px)}
+.campo-modo-pista{margin-right:3px}
+/* sin franja de fondo bajo la foto de la vista previa */
+.campo-previa-nombre,.campo-previa-pie{background:none}
+/* el texto de la vista previa no lleva fondo: solo difumina lo que tiene detrás */
+.campo-previa-nombre,.campo-previa-pie{background:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+/* un solo bloque de difuminado para todo el texto, con aire interior */
+.campo-previa-texto{padding:clamp(10px,1.1vw,16px) clamp(12px,1.3vw,18px);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.campo-previa-nombre,.campo-previa-pie{-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;margin:0}
+.campo-previa-pie{margin-top:clamp(8px,1vw,14px)}
+
+/* cajones (home y listado): mismo fondo difuminado que el texto de la vista previa, con un ligero tinte del gris #E2E2E2 para que se lea */
+/* si la vista previa tocaría el borde inferior del viewport, el texto pasa arriba de la foto */
+.campo-previa.texto-arriba{flex-direction:column-reverse}
+/* mientras se ve la vista previa, la pieza bajo el puntero se vuelve translúcida para no encimarse con ella */
+.campo.con-previa .campo-tile.foco img{opacity:.3;transition:opacity .2s ease}
+/* cajones: sin líneas sólidas ni recuadros alrededor de cada palabra */
+.campo-cajon{border-left:0}
+.campo-cajon-cab{border-bottom:0}
+.campo-cajon-pie{border-top:0}
+.campo-cajon .etq{background:transparent;border:0;box-shadow:none;padding:6px 4px;color:var(--texto)}
+.campo-cajon .etq:hover{background:transparent;color:var(--acento);border:0}
+.campo-cajon .etq.filtro[aria-pressed="true"],.campo-cajon .etq.filtro[aria-pressed="true"]:hover{background:transparent;color:var(--texto);border:0;text-decoration:underline;text-decoration-color:var(--acento);text-decoration-thickness:2px;text-underline-offset:5px}
+/* cajones: opciones tabuladas en columnas (nombre a la izquierda, cuenta alineada a la derecha) */
+.campo-cajon .filtro-grupo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;row-gap:2px;align-items:baseline}
+.campo-cajon .filtro-grupo .filtro-rotulo{grid-column:1 / -1;margin-bottom:6px}
+.campo-cajon .filtro-grupo .etq.filtro{display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%;text-align:left;padding:6px 0}
+.campo-cajon .filtro-grupo .filtro-n{margin-left:0;text-align:right}
+/* filtros activos: al final del cajón, como texto plano (sin píldora) */
+.campo-cajon .filtros-activos{order:99;border-bottom:0;padding-bottom:0;margin-bottom:0}
+.campo-cajon .filtros-activos-cab .filtro-rotulo{min-width:0}
+.campo-cajon .filtros-activos-lista{gap:0 24px}
+.campo-cajon .filtro-activo{background:transparent;border:0;border-radius:0;padding:0;color:var(--texto);font-size:12px;letter-spacing:.08em;text-transform:uppercase;line-height:2}
+.campo-cajon .filtro-activo i{background:transparent;width:auto;height:auto;font-size:15px}
+.campo-cajon .filtro-activo:hover{background:transparent;color:var(--acento)}
+.campo-cajon .filtros-quitar{font-size:12px}
+/* cajones: títulos de grupo más grandes, opciones en minúsculas */
+.campo-cajon .filtro-grupo .filtro-rotulo{font-family:var(--mono);font-size:22px;font-weight:400;letter-spacing:.1em;text-transform:none;line-height:1.2;margin-bottom:14px;color:var(--texto)}
+.campo-cajon .filtro-grupo .etq.filtro,.campo-cajon .filtro-activo{text-transform:lowercase}
+.campo-cajon .filtros-activos-cab .filtro-rotulo{font-size:22px;letter-spacing:.1em;text-transform:none;color:var(--texto)}
+/* sin el título «Filtros activos» (queda solo para lectores de pantalla) */
+.campo-cajon .filtros-activos-cab .filtro-rotulo{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.campo-cajon .filtros-activos-cab{justify-content:flex-end}
+/* pie del cajón: «Quitar filtros» (naranja) en lugar del contador */
+.campo-cajon .filtros-quitar{color:var(--acento);border-bottom-color:var(--acento);font-size:12px}
+.campo-cajon .filtros-quitar:hover{color:var(--texto);border-bottom-color:var(--texto)}
+.campo-cajon .filtros-quitar[hidden]{display:none}
+.campo-cajon-pie{justify-content:flex-start}
+/* barra del home: Emblemas arriba, Filtrar debajo y, bajo Filtrar, los filtros activos (se quitan con un clic) */
+.campo-barra,body.con-campo .campo-barra{flex-direction:column!important}
+/* sin la cuenta de filtros junto al triángulo (los activos se listan debajo) */
+.campo-filtro-n{display:none!important}
+/* mientras se ve la vista previa, sólo las piezas que tocan la tarjeta se aclaran para no estorbar */
+.campo.con-previa .campo-tile.tapada img{opacity:.15;transition:opacity .25s ease}
+/* la pieza sobre la que está el cursor (emblema o foto) lleva un velo oscuro */
+.campo-tile.foco img,.campo.con-previa .campo-tile.foco img{opacity:1;filter:brightness(.38) drop-shadow(0 6px 14px rgba(0,0,0,.16))}
+
+/* legibilidad en el inicio: texto negro con halo crema (sin mezcla por diferencia ni velos); el halo lo separa de cualquier pieza que pase por detrás */
+:root{--halo:0 0 10px #F9F9F9,0 0 22px #F9F9F9,0 0 38px #F9F9F9,0 0 58px #F9F9F9,0 0 80px #F9F9F9,0 0 110px #F9F9F9,0 0 110px #F9F9F9}
+body.con-campo .wp-block-template-part:has(> header.top):not(:has(.is-menu-open)){mix-blend-mode:normal}
+body.con-campo header.top:not(:has(.is-menu-open)) .marca-logo{background:#000}
+body.con-campo header.top:not(:has(.is-menu-open)) .marca{filter:drop-shadow(0 0 10px #F9F9F9) drop-shadow(0 0 24px #F9F9F9) drop-shadow(0 0 44px #F9F9F9) drop-shadow(0 0 70px #F9F9F9)}
+body.con-campo header.top:not(:has(.is-menu-open)) .wp-block-navigation__responsive-container-open{color:#000;filter:drop-shadow(0 0 12px #F9F9F9) drop-shadow(0 0 28px #F9F9F9) drop-shadow(0 0 50px #F9F9F9)}
+body.con-campo header.top:not(:has(.is-menu-open)) .wp-block-navigation a{color:#000;text-shadow:var(--halo)}
+body.con-campo .campo-modo-t,body.con-campo .campo-filtro > span:first-child,body.con-campo .campo-lema{color:#000;mix-blend-mode:normal;text-shadow:var(--halo)}
+body.con-campo .campo-modo:hover,body.con-campo .campo-filtro:hover{color:#000}
+
+/* ═════════ Inicio y Proyectos (maqueta del 27 nov) ═════════
+   Pantalla dividida: a la izquierda un panel fijo con el proyecto bajo el cursor (emblema, foto, título, lugar, tipología, año);
+   a la derecha el campo (emblemas en el inicio, fotos en Proyectos · Galería). Proyectos tiene además el modo Lista.
+   Ya no hay vista previa que siga al puntero, ni interruptor emblemas/imágenes, ni lema. */
+.campo-previa,.campo-modo{display:none!important}
+/* la pieza bajo el cursor ya no se oscurece: solo crece un poco y gana sombra */
+.campo-tile.foco img,.campo.con-previa .campo-tile.foco img{opacity:1;filter:drop-shadow(0 6px 14px rgba(0,0,0,.16))}
+/* el pie no se ve en Proyectos (pantalla completa, como el inicio) */
+body.con-campo .pie,body.con-campo .subpie{display:none}
+
+.campo-panel{display:none}
+@media (min-width:900px) and (hover:hover){
+  .campo{--panel:clamp(250px,20vw,420px)}
+  .campo-panel{position:absolute;left:0;top:0;bottom:0;z-index:3;width:var(--panel);display:flex;flex-direction:column;justify-content:flex-end;
+    padding:calc(var(--header-alto) + var(--extra) + 2vh) clamp(16px,1.7vw,32px) calc(var(--extra) + clamp(16px,3vh,34px));pointer-events:none;
+    opacity:0;transition:opacity .4s ease}
+  .campo-panel.lleno{opacity:1}
+  .campo.saliendo .campo-panel{opacity:0}
+  .campo-panel-emblema{display:block;width:auto;height:auto;max-width:min(120px,60%);max-height:clamp(56px,9vh,96px);object-fit:contain;object-position:left bottom;margin:0 0 clamp(12px,2.4vh,26px)}
+  .campo-panel-emblema[hidden]{display:none}
+  .campo-panel-foto{display:block;width:100%;aspect-ratio:2/3;height:auto;max-height:calc(100svh - var(--header-alto) - 300px);object-fit:cover;background:var(--linea)}
+  .campo-panel-nombre{margin:clamp(12px,2.2vh,24px) 0 0;font-family:var(--mono);font-weight:400;font-size:clamp(18px,1.75vw,32px);letter-spacing:.14em;line-height:1.1;text-transform:uppercase;color:var(--texto)}
+  .campo-panel-pie{margin:clamp(8px,1.4vh,14px) 0 0;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;font-family:var(--cuerpo);font-size:clamp(13px,1vw,17px);line-height:1.3;color:var(--texto)}
+  .campo-panel-datos{display:flex;flex-direction:column;text-transform:lowercase}
+  .campo-panel-anio{font-style:italic;white-space:nowrap}
+  .campo-panel.cambia .campo-panel-foto,.campo-panel.cambia .campo-panel-emblema{animation:panel-entra .45s var(--salida) both}
+  .campo-panel.cambia .campo-panel-nombre,.campo-panel.cambia .campo-panel-pie{animation:panel-texto .35s ease both}
+}
+@keyframes panel-entra{from{opacity:.25;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes panel-texto{from{opacity:0}to{opacity:1}}
+
+/* Conmutador Galería / Lista (Proyectos): la palabra nombra la vista actual; el icono de dos guías cambia sus círculos de lado */
+.campo-vista{display:inline-flex;flex-direction:column;align-items:flex-end;gap:8px;font:inherit;font-family:var(--mono);font-size:clamp(13px,1vw,17px);letter-spacing:.14em;text-transform:uppercase;line-height:1;color:var(--texto);background:none;border:0;padding:0;cursor:pointer;text-shadow:var(--halo)}
+.campo-vista[aria-pressed="true"]{color:var(--naranja)}
+.campo-vista:hover{color:var(--naranja)}
+.campo-vista:focus-visible{outline:2px solid var(--acento-texto);outline-offset:4px}
+.campo-vista-icono{display:block;overflow:visible}
+.campo-vista-icono line{stroke:var(--naranja);stroke-width:1}
+.campo-vista-icono circle{fill:var(--crema);stroke:var(--naranja);stroke-width:1;transition:transform .45s var(--salida)}
+.campo-vista[aria-pressed="true"] .c1{transform:translateX(42px)}
+.campo-vista[aria-pressed="true"] .c2{transform:translateX(-42px)}
+@media (prefers-reduced-motion:reduce){.campo-vista-icono circle{transition:none}}
+
+/* ───── Modo Lista ───── */
+.lista-vista{position:absolute;inset:0;z-index:4;background-color:var(--fondo,var(--crema));cursor:auto;user-select:text;-webkit-user-select:text;touch-action:auto;
+  padding:calc(var(--header-alto) + var(--extra)) var(--gutter) var(--extra);transition:opacity .4s ease}
+.lista-vista[hidden]{display:none}
+.lista-vista.entrando{opacity:0;transition:none}
+.campo.en-lista .campo-escena,.campo.en-lista .campo-panel{visibility:hidden}
+.lista-titulo{position:absolute;left:var(--gutter);top:calc(var(--extra) + 24vh);margin:0;font-family:var(--mono);font-weight:400;font-size:clamp(15px,1.15vw,20px);letter-spacing:.16em;text-transform:uppercase;line-height:1}
+.lista-filas{position:absolute;left:var(--gutter);top:calc(var(--extra) + var(--header-alto) + 8px);bottom:calc(var(--extra) + 1.3vh);width:min(30vw,420px);margin:0;padding:0 0 0 0;list-style:none;overflow-y:auto;scrollbar-width:none;
+  -webkit-mask:linear-gradient(transparent,#000 28px);mask:linear-gradient(transparent,#000 28px)}
+.lista-filas::-webkit-scrollbar{display:none}
+.lista-filas li[hidden]{display:none}
+.lista-fila{display:inline-block;padding:1px 14px 1px 0;font-family:var(--mono);font-size:clamp(12px,.85vw,15px);letter-spacing:.16em;line-height:1.4;color:rgb(0 0 0 / .45);text-decoration:none;position:relative;transition:color .2s ease}
+.lista-fila.activa,.lista-fila:hover,.lista-fila:focus-visible{color:#000}
+.lista-fila::after{content:"";position:absolute;right:2px;bottom:4px;width:7px;height:7px;border-radius:50%;background:var(--naranja);opacity:0;transform:scale(.4);transition:opacity .2s ease,transform .25s var(--salida)}
+.lista-fila.activa::after{opacity:1;transform:none}
+.lista-fila:focus-visible{outline:2px solid var(--acento-texto);outline-offset:2px}
+.lista-vacia{position:absolute;left:var(--gutter);top:calc(var(--extra) + 33vh);margin:0;font-family:var(--mono);font-size:13px;letter-spacing:.1em;color:var(--texto-suave)}
+.lista-buscar{position:absolute;left:var(--gutter);bottom:calc(var(--extra) + 2vh);width:min(16.5vw,300px);min-width:220px;display:block;border-bottom:1px solid var(--naranja)}
+.lista-buscar input{display:block;width:100%;border:0;background:none;padding:6px 0;font-family:var(--mono);font-size:clamp(14px,1.05vw,18px);letter-spacing:.16em;text-transform:uppercase;color:var(--texto);outline:none}
+.lista-buscar input::placeholder{color:rgb(0 0 0 / .32)}
+.lista-buscar:focus-within{border-bottom-width:2px}
+.lista-emblema{position:absolute;left:25.6vw;top:var(--y,50%);max-width:110px;max-height:84px;width:auto;height:auto;object-fit:contain;transform:translateY(-50%);opacity:0;pointer-events:none;transition:top .35s var(--salida),opacity .25s ease}
+.lista-emblema.visible{opacity:1}
+.lista-emblema.siguiendo{transition:opacity .25s ease}
+.lista-emblema[hidden]{display:none}
+.lista-detalle{position:absolute;right:.6vw;bottom:calc(var(--extra) + 1.3vh);height:min(65.5vh,calc(100svh - var(--header-alto) - 120px));display:flex;align-items:flex-end;gap:clamp(14px,1.6vw,28px);opacity:0;pointer-events:none;transition:opacity .3s ease}
+.lista-detalle.visible{opacity:1}
+.lista-foto{display:block;height:100%;width:auto;aspect-ratio:var(--ar,1.5);max-width:55vw;object-fit:cover;background:var(--linea)}
+.lista-info{flex:none;width:min(24vw,360px);min-width:0;color:var(--texto)}
+.lista-nombre{margin:0 0 clamp(12px,2.6vh,28px);font-family:var(--mono);font-weight:400;font-size:clamp(17px,1.45vw,26px);letter-spacing:.18em;line-height:1.15;text-transform:uppercase;white-space:normal;overflow-wrap:anywhere;text-align:left}
+.lista-pie{margin:0;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;font-family:var(--cuerpo);font-size:clamp(13px,.95vw,16px);line-height:1.35}
+.lista-datos{display:flex;flex-direction:column;text-transform:lowercase}
+.lista-anio{white-space:nowrap}
+.lista-detalle.cambia .lista-foto{animation:panel-entra .45s var(--salida) both}
+.lista-detalle.cambia .lista-info{animation:panel-texto .35s ease both}
+@media (prefers-reduced-motion:reduce){.lista-emblema,.lista-detalle,.lista-vista{transition:none}.lista-detalle.cambia .lista-foto,.lista-detalle.cambia .lista-info,.campo-panel.cambia *{animation:none}}
+
+/* móvil / táctil: la lista ocupa la pantalla y se desplaza; sin emblema ni foto grande (no hay cursor) */
+@media (max-width:899px),(hover:none){
+  .lista-vista{overflow-y:auto;padding-top:calc(var(--header-alto) + var(--extra) + 96px)}   /* deja libres los botones Filtrar / Galería */
+  .lista-titulo,.lista-filas,.lista-buscar,.lista-vacia{position:static;width:auto}
+  .lista-titulo{margin:12px 0 18px}
+  .lista-filas{-webkit-mask:none;mask:none;overflow:visible}
+  .lista-fila{font-size:14px;line-height:2}
+  .lista-buscar{margin:22px 0 10px;min-width:0}
+  .lista-emblema,.lista-detalle{display:none}
+}
+/* en modo Lista los controles (Galería/Lista, Filtrar) quedan sobre la lista */
+.campo-barra{z-index:6!important}
+
+/* El panel izquierdo ya no tiene columna propia: el campo pasa por debajo de él, y las piezas que tocan
+   alguno de sus elementos (emblema, foto, título, datos) se vuelven más transparentes (.tapada, campo.js). */
+.campo-tile.tapada img,.campo-tile.tapada.foco img{opacity:.16}
+@media (min-width:900px) and (hover:hover){
+  .campo-panel{padding-left:var(--margen-borde,20px);
+    /* queda justo encima del lema (3 líneas) */
+    padding-bottom:calc(var(--extra) + clamp(18px,3vh,32px) + 3 * 1.25 * clamp(12px,1.4vw,18px) + clamp(18px,3vh,30px))}
+}
+.campo.en-lista .campo-lema{visibility:hidden}
+/* las piezas no llegan a la barra de navegación: el contenedor del campo (escena) empieza justo debajo de ella y recorta lo que sale */
+.campo-escena{top:calc(var(--header-alto) + var(--extra));overflow:visible}   /* el crecimiento y la sombra de una pieza al hover no se cortan en el borde del navbar; .campo ya recorta en los costados */
+.cursor-punto{will-change:transform}
+/* panel izquierdo: el nombre va encima de la foto (emblema · nombre · foto · datos) */
+@media (min-width:900px) and (hover:hover){
+  .campo-panel-emblema{order:1}
+  .campo-panel-nombre{order:2;margin:0 0 clamp(10px,1.8vh,20px)}
+  .campo-panel-foto{order:3}
+  .campo-panel-pie{order:4}
+}
+/* con la columna izquierda activa (panel con proyecto) el lema no se muestra; el panel vuelve a bajar hasta el borde */
+@media (min-width:900px) and (hover:hover){
+  .campo:has(.campo-panel.lleno) .campo-lema{display:none}
+  .campo-panel{padding-bottom:calc(var(--extra) + clamp(18px,3vh,32px))}
+}
+
+/* Conmutador Galería/Lista con la misma tipografía que «Filtrar» y el icono del mismo ancho que su triángulo (18 px) */
+.campo-vista{flex-direction:row;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.14em}
+.campo-vista-icono{width:18px;height:14px}
+.campo-vista[aria-pressed="true"] .c1{transform:translateX(8px)}
+.campo-vista[aria-pressed="true"] .c2{transform:translateX(-8px)}
+
+/* Modo Lista a todo lo ancho, con 16 px de margen */
+.lista-vista{--m:16px;padding-left:var(--m);padding-right:var(--m)}
+.lista-titulo,.lista-filas,.lista-buscar,.lista-vacia{left:var(--m)}
+.lista-detalle{right:var(--m)}
+.lista-foto{min-width:0;max-width:calc(100vw - 2 * var(--m) - min(30vw,420px) - min(24vw,360px) - 2 * clamp(14px,1.6vw,28px) - 24px)}
+
+/* Buscador dentro del cajón de filtros (primer grupo) */
+.campo-buscar{display:flex;flex-direction:column;gap:6px;margin:0 0 26px}
+.campo-buscar input{width:100%;border:0;border-bottom:1px solid var(--naranja);background:none;padding:6px 0;font-family:var(--mono);font-size:13px;letter-spacing:.08em;color:var(--texto);outline:none;border-radius:0;-webkit-appearance:none;appearance:none}
+.campo-buscar input::placeholder{color:rgb(0 0 0 / .38)}
+.campo-buscar input:focus{border-bottom-width:2px;padding-bottom:5px}
+
+/* Filtros rápidos de contexto (Proyectos), fuera del cajón: una fila a la izquierda de «Filtrar», con su misma tipografía */
+.campo-rapidos{position:absolute;z-index:6;top:calc(var(--header-alto) + var(--extra) + 6px);right:calc(var(--gutter) + 110px);height:18px;display:flex;align-items:center;gap:18px;max-width:calc(100% - var(--panel,0px) - var(--gutter) - 150px);overflow-x:auto;scrollbar-width:none}
+.campo-rapidos::-webkit-scrollbar{display:none}
+.campo-rapido{flex:none;background:none;border:0;padding:2px 0;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgb(0 0 0 / .45);cursor:pointer;text-shadow:var(--halo);text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:2px;text-underline-offset:5px;transition:color .2s ease,text-decoration-color .2s ease}
+.campo-rapido:hover{color:#000}
+.campo-rapido[aria-pressed="true"]{color:#000;text-decoration-color:var(--naranja)}
+.campo-rapido:focus-visible{outline:2px solid var(--acento-texto);outline-offset:3px}
+@media (max-width:899px){
+  .campo-rapidos{left:var(--gutter);right:auto;max-width:calc(100% - 2 * var(--gutter) - 90px)}
+}
+/* lema ↔ columna izquierda: al cargar se ve el lema; cuando el panel muestra un proyecto, el lema se desvanece */
+@media (min-width:900px) and (hover:hover){
+  .campo .campo-lema{display:flex;transition:opacity .35s ease}
+  .campo:has(.campo-panel.lleno) .campo-lema{display:flex;opacity:0}
+}
+
+/* Filtros rápidos a la izquierda (arriba de la columna izquierda, alineados con su margen) */
+.campo-rapidos{left:var(--margen-borde,20px);right:auto;max-width:calc(100% - var(--margen-borde,20px) - 190px)}
+@media (min-width:900px) and (hover:hover){
+  .campo-panel{padding-top:calc(var(--header-alto) + var(--extra) + 2vh + 30px)}
+}
+.campo.en-lista .campo-rapidos{left:16px}
+/* Lista: con pocos resultados (filtro o búsqueda) las filas quedan centradas en su contenedor; con muchas, se desplazan como siempre
+   (dos espaciadores flexibles que se reducen a cero cuando la lista desborda: no recortan el principio) */
+@media (min-width:900px) and (hover:hover){
+  .lista-filas{display:flex;flex-direction:column;align-items:flex-start}
+  .lista-filas::before{content:"";flex:1 0 0}   /* la lista nace pegada abajo y crece hacia arriba hasta el navbar */
+}
+
+/* ═════════ Halo barato (2026-12-01) ═════════
+   El halo de 7 sombras de texto (hasta 110 px) y los drop-shadow de 4 capas del logo costaban 100–350 ms por cuadro en pantallas de
+   alta densidad cada vez que algo cerca se repintaba (hover de filtros, panel, lema, transición Inicio↔Proyectos). Ahora: sombras
+   pequeñas pegadas a la letra (legibilidad) + una «nube» crema amplia como degradado radial estático detrás de cada grupo, que no
+   hay que desenfocar al repintar. Medido en Chrome real 2048×1013 @2,5×: 2,9 s de cuadros >50 ms → 0. No volver a sombras grandes. */
+:root{--halo:0 0 3px #F9F9F9,0 0 8px #F9F9F9,0 0 16px #F9F9F9}
+body.con-campo header.top:not(:has(.is-menu-open)) .marca{filter:drop-shadow(0 0 6px #F9F9F9) drop-shadow(0 0 14px #F9F9F9)}
+body.con-campo header.top:not(:has(.is-menu-open)) .wp-block-navigation__responsive-container-open{filter:drop-shadow(0 0 8px #F9F9F9)}
+body.con-campo header.top .wp-block-navigation,.campo-barra,.campo-lema,.campo-rapidos{isolation:isolate}
+body.con-campo header.top .wp-block-navigation{position:relative}
+body.con-campo header.top:not(:has(.is-menu-open)) .wp-block-navigation::before,
+.campo-barra::before,.campo .campo-lema::before,.campo-rapidos::before{
+  content:"";position:absolute;inset:-34px -48px;z-index:-1;pointer-events:none;
+  background:radial-gradient(closest-side,rgb(249 249 249 / .92),rgb(249 249 249 / .6) 50%,rgb(249 249 249 / 0))}
+@media (min-width:900px){ .campo-rapidos{overflow:visible} }
+@media (max-width:899px){ .campo-rapidos::before{display:none} }
+
+/* Lista: la foto de la derecha es un enlace al proyecto activo (clic = su fila); sólo cuando está visible */
+.lista-detalle.visible .lista-foto{pointer-events:auto;cursor:pointer}
+
+/* Iconos Material Symbols (Outlined, peso 300), SVG en línea, en negro — junta 27 nov. Filtrar = tune; vista = view_list / grid_view */
+.vt-icono{display:block;width:18px;height:18px;fill:currentColor;flex:none}
+.campo-filtro .vt-icono,.listado-abrir .vt-icono,.campo-vista .vt-icono{color:#000}
+.campo-vista .campo-vista-ic-galeria{display:none}
+.campo-vista[aria-pressed="true"] .campo-vista-ic-lista{display:none}
+.campo-vista[aria-pressed="true"] .campo-vista-ic-galeria{display:block}
+
+/* Filtrar / Lista: iconos naranja, centrados en vertical con el texto y ambos botones pegados al borde derecho (mismo borde para texto e icono) */
+.campo-barra .campo-filtro,.campo-barra .campo-vista{display:inline-flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:10px;padding:0!important;text-align:right;line-height:1}
+.campo-barra .campo-filtro > span,.campo-barra .campo-vista-t{display:block;line-height:1}
+.campo-filtro .vt-icono,.listado-abrir .vt-icono,.campo-vista .vt-icono{color:var(--naranja);fill:var(--naranja);align-self:center}
+.campo-filtro:hover .vt-icono,.campo-vista:hover .vt-icono{color:var(--naranja);fill:var(--naranja)}
+
+/* lo que toca la columna del panel izquierdo se vuelve translúcido */
+.campo-tile.bajo-panel img{opacity:.14!important;filter:none!important}
+.campo-tile.bajo-panel .campo-tile-ley{opacity:0!important}
+
+/* ═════════ Revisión del 11 dic (cambios-pdf-11-dic.md) ═════════ */
+body.con-campo header.top:not(:has(.is-menu-open)) .wp-block-navigation a[aria-current="page"],
+body.con-campo header.top:not(:has(.is-menu-open)) .wp-block-navigation a:hover{color:var(--naranja)}
+
+/* Filtrar: solo el icono, a la izquierda bajo el logo; en Proyectos, «Galería Lista» a su lado */
+.campo-barra,body.con-campo .campo-barra{position:fixed!important;left:var(--margen-borde)!important;right:auto!important;top:60px;z-index:40!important;flex-direction:row!important;align-items:center;gap:0;height:24px!important}
+.campo-barra::before{display:none}
+.campo-barra .campo-filtro{width:24px;height:24px;justify-content:flex-start}
+.campo-barra .campo-filtro > span:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.campo-barra .campo-filtro .vt-icono,.campo-barra .campo-filtro:hover .vt-icono{color:#000;fill:#000}
+.campo-barra .campo-filtro[aria-expanded="true"] .vt-icono,.campo-barra .campo-filtro:hover .vt-icono{color:var(--naranja);fill:var(--naranja)}
+.campo-barra .campo-vista{position:absolute;left:clamp(58px,8vw,114px);top:0;height:24px;gap:10px;white-space:nowrap;color:#000;font-size:10px}
+.campo-barra .campo-vista[aria-pressed="false"] .campo-vista-g,.campo-barra .campo-vista[aria-pressed="true"] .campo-vista-l{color:var(--naranja)}
+.campo-vista:hover,.campo-vista[aria-pressed="true"]{color:#000}
+
+/* panel de filtros: a la izquierda, sin encabezado; el fondo del panel se queda como estaba */
+.campo-fondo{z-index:27!important}
+.campo-cajon{position:fixed!important;left:0!important;right:auto!important;top:0;bottom:0;width:clamp(260px,20vw,320px)!important;z-index:29!important;transform:translateX(-101%)!important;box-shadow:none!important;display:flex;flex-direction:column}
+.campo-cajon[hidden]{display:none}
+.campo-cajon.abierto{transform:none!important}
+.campo-cajon-cab{display:none!important}
+.campo-cajon-cuerpo{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:118px var(--margen-borde) 12px!important}
+.campo-cajon-cuerpo::-webkit-scrollbar{display:none}
+.campo-cajon .etq.filtro[aria-pressed="true"],.campo-cajon .etq.filtro[aria-pressed="true"]:hover{color:var(--naranja);text-decoration:none}
+.campo-cajon .filtros-activos{display:none}
+.campo-cajon-pie{display:block!important;padding:8px var(--margen-borde) 14px!important}
+.campo-cajon-pie .filtros-quitar{margin:0 0 10px}
+
+/* búsqueda: rótulo y línea gris, naranja al escribir */
+.campo-buscar,.campo-cajon .campo-buscar{flex-direction:row;align-items:flex-end;gap:8px;margin:0}
+.campo-buscar .filtro-rotulo,.campo-cajon .campo-buscar .filtro-rotulo{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;line-height:1.4;color:var(--texto);margin:0}
+.campo-buscar input{flex:1;min-width:0;border-bottom:1px solid #e2e2e2;padding:0 0 2px;font-size:13px}
+.campo-buscar input:focus{border-bottom:1px solid var(--naranja);padding-bottom:2px}
+.campo-buscar input::-webkit-search-cancel-button{-webkit-appearance:none}
+.campo-buscar-fuera{position:fixed;left:var(--margen-borde);bottom:14px;z-index:6;width:clamp(180px,17vw,240px)}
+
+/* Inicio: vista previa a la derecha (título, foto y datos), sin emblema */
+@media (min-width:900px) and (hover:hover){
+  .campo{--panel:clamp(230px,19vw,360px)}
+  .campo .campo-panel{left:auto;right:0;padding:0 var(--margen-borde) calc(var(--extra) + 56px);justify-content:flex-end}
+  .campo .campo-panel-emblema{display:none}
+  .campo .campo-panel-nombre{font-size:clamp(14px,1.3vw,22px)}
+  .campo .campo-panel-foto{max-height:52vh;aspect-ratio:2/3}
+  .campo .campo-panel-pie{font-size:12px}
+}
+.campo-proyectos .campo-panel{display:none!important}
+
+/* Galería de Proyectos: mosaico de 3 filas, nombre bajo cada imagen y ficha sobre la imagen al pasar el cursor */
+.campo-proyectos .campo-tile{display:block}
+.campo-proyectos .campo-tile img,.campo-proyectos .campo-tile.foco img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;opacity:1;transform:none;filter:none}
+.campo-proyectos .campo-tile.es-objeto img{object-fit:contain}
+.campo-proyectos .campo-tile-ley{position:absolute;left:0;right:0;top:100%;margin:4px 0 0;font-family:var(--mono);font-size:10px;letter-spacing:.1em;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--texto);pointer-events:none}
+.campo-proyectos .campo-tile.es-objeto .campo-tile-ley{opacity:0}
+.campo-tile-ficha{position:absolute;left:-6px;right:-6px;bottom:-6px;display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:10px 12px 12px;background:var(--linea);opacity:0;pointer-events:none;transition:opacity .25s ease;font-family:var(--cuerpo);font-size:11px;line-height:1.35}
+.campo-tile-ficha b{grid-column:1 / -1;margin-bottom:6px;font-family:var(--mono);font-weight:400;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.campo-tile-ficha .f-lugar,.campo-tile-ficha .f-tip{grid-column:1}
+.campo-tile-ficha .f-anio{grid-column:2;grid-row:3;font-style:italic}
+.campo-tile.foco .campo-tile-ficha{opacity:1}
+.campo-proyectos .campo-tile.foco{z-index:3}
+.campo-proyectos .campo-tile.foco::before{content:"";position:absolute;inset:-6px;background:var(--linea);z-index:-1}
+.campo.saliendo .campo-tile-ficha,.campo.saliendo .campo-tile-ley{opacity:0}
+
+/* Lista: nombres completos; empieza más abajo y termina sobre la búsqueda; foto de altura fija */
+.lista-vista{--m:var(--margen-borde)}
+.campo.en-lista .lista-filas{top:calc(var(--extra) + 30vh);bottom:calc(var(--extra) + 56px)}
+.lista-fila{font-size:11px;letter-spacing:.12em;line-height:1.45;padding-top:0;padding-bottom:0}
+.lista-fila b{color:#000}
+.lista-fila.activa,.lista-fila:hover,.lista-fila:focus-visible{color:var(--naranja)}
+@media (min-width:900px) and (hover:hover){
+  .campo .lista-foto{height:62vh!important;max-height:62vh!important;width:auto!important;aspect-ratio:var(--ar);object-fit:cover}
+  .campo .lista-emblema{max-width:52px;max-height:52px}
+  .campo .lista-nombre{font-size:clamp(13px,1.1vw,18px)}
+}
+@media (max-width:899px),(hover:none){
+  .campo.en-lista .campo-buscar-fuera{background:var(--crema)}
+  .campo-proyectos .campo-tile-ficha{display:none}
+}
+.campo:has(.campo-cajon.abierto) .campo-barra::before,body:has(.campo-cajon.abierto) header.top .wp-block-navigation::before{display:none}
+
+/* Cajón de filtros como en el inicio del 11_DIC.pdf (pág. 3): papel, sin velo, dos columnas y rótulos naranjas */
+.campo-cajon{background:var(--crema) url(../marca/papel.webp) 0 0/500px 500px!important;background-blend-mode:multiply!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.campo-fondo{background:transparent!important}
+.campo .campo-fondo{pointer-events:none}
+.campo-cajon .campo-cajon-cuerpo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px;row-gap:clamp(16px,4.6vh,36px);align-content:start}
+.campo-cajon-cuerpo>*{grid-column:1 / -1}
+.campo-cajon .filtro-grupo{display:block;margin:0;min-width:0}
+.campo-cajon .filtro-grupo.filtro-tip{grid-column:1}
+.campo-cajon .filtro-grupo.filtro-ctx{grid-column:2}
+.campo-cajon .filtro-grupo.filtro-kw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px;align-content:start}
+.campo-cajon .filtro-grupo.filtro-kw .filtro-rotulo{grid-column:1;grid-row:1;margin:0}
+.campo-cajon .filtro-grupo.filtro-kw .etq.filtro{grid-column:2}
+.campo-cajon .filtro-grupo .filtro-rotulo{display:block;font-family:var(--mono);font-size:13px;letter-spacing:.14em;line-height:1.2;text-transform:uppercase;color:var(--naranja);margin:0 0 8px}
+.campo-cajon .filtro-grupo .etq.filtro{display:block;width:100%;min-height:0;padding:0;font-size:11px;line-height:14.5px;letter-spacing:.08em;text-align:left;text-transform:lowercase}
+.campo-buscar .filtro-rotulo,.campo-cajon .campo-buscar .filtro-rotulo{font-size:15px;color:rgb(0 0 0 / .62)}
+@media (pointer:coarse){.campo-cajon .filtro-grupo .etq.filtro{line-height:24px}}
+
+/* icono de filtro del PDF: tres líneas; abierto, en naranja y con punto */
+.campo-filtro .campo-filtro-icono{color:var(--texto)}
+.campo-filtro .campo-filtro-punto{opacity:0}
+.campo-filtro[aria-expanded="true"] .campo-filtro-icono{color:var(--naranja)}
+.campo-filtro[aria-expanded="true"] .campo-filtro-punto{opacity:1}
+
+/* con la ficha sobre la imagen, el nombre fijo de abajo se quita (en táctil no hay ficha y se queda) */
+@media (min-width:900px) and (hover:hover){ .campo-proyectos .campo-tile.foco .campo-tile-ley{opacity:0} }
+
+/* «Quitar filtros»: debajo del icono de tres rayas, con la letra de Galería/Lista */
+.campo-barra .filtros-quitar{position:absolute;left:0;top:24px;height:14px;display:flex;align-items:center;margin:0;padding:0;background:none;border:0;cursor:pointer;white-space:nowrap;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;line-height:1;color:var(--texto)}
+.campo-barra .filtros-quitar:hover{color:var(--naranja)}
+.campo-barra .filtros-quitar:focus-visible{outline:2px solid var(--acento);outline-offset:3px}
+.campo-barra .filtros-quitar[hidden]{display:none}
+
+/* punto naranja: abierto el cajón o mientras exista un filtro activo */
+.campo-filtro .campo-filtro-punto{color:var(--naranja);fill:var(--naranja)}
+.campo-filtro.con-filtro .campo-filtro-punto,.listado-abrir.con-filtro .campo-filtro-punto{opacity:1}
+
+/* Proyectos · Galería: al pasar el cursor, la foto se encoge y queda dentro de una tarjeta de papel (11_DIC.pdf, págs. 8–11) */
+@media (min-width:900px){
+  .campo-proyectos .campo-tile img{transform-origin:50% 0;transition:transform .35s var(--salida,ease),opacity .25s ease}
+  .campo-proyectos .campo-tile.foco img{transform:scale(var(--s,.75))}
+  .campo-proyectos .campo-tile.foco::before{content:"";position:absolute;inset:auto;top:-8px;bottom:-18px;left:calc(50% - var(--cw) / 2);width:var(--cw);z-index:-1;
+    background:var(--crema) url(../marca/papel.webp);background-size:500px 500px;background-blend-mode:multiply;box-shadow:0 2px 14px rgb(0 0 0 / .08)}
+  .campo-proyectos .campo-tile-ficha{left:calc(50% - var(--cw) / 2);right:auto;width:var(--cw);top:calc(100% - 41px);bottom:auto;box-sizing:border-box;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;padding:0 8px;background:none;font-size:11px;line-height:1.3}
+  .campo-proyectos .campo-tile-ficha b{margin-bottom:4px;font-size:12px}
+  .campo-proyectos .campo-tile-ficha > *{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+}
