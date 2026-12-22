@@ -137,21 +137,26 @@
     var armar = function () {
       var b = escena.getBoundingClientRect();
       var y0 = Math.max(0, (W < 900 ? 150 : 86) - b.top), y1 = Math.min(H, window.innerHeight - 54 - b.top);
-      var h = Math.max(70, (y1 - y0 - 2 * GY) / 3), x = [0, 0, 0], cells = [], sec = mapa || datos.map(function (p, i) { return i; });
+      var NF = W < 900 ? 2 : 3, tope = Math.round(W * 0.85);   // en celular: 2 filas y ninguna foto más ancha que el 85 % de la pantalla
+      var h = Math.max(70, (y1 - y0 - (NF - 1) * GY) / NF), x = NF === 2 ? [0, 0] : [0, 0, 0], cells = [], sec = mapa || datos.map(function (p, i) { return i; });
       if (!mapa && W >= 900) { lay = acomodar(sec, h, y0); return; }   // sin filtro en pantallas anchas: los acomodos del PDF, con huecos
       sec.forEach(function (i) {
         var ar = datos[i].ar || 1.4, cell = { i: i }, f;
         if (ar < 0.95) {                                        // vertical: dos filas contiguas, las que terminen antes
-          f = Math.max(x[0], x[1]) <= Math.max(x[1], x[2]) ? 0 : 1;
-          cell.h = 2 * h + GY; cell.w = Math.round(cell.h * ar); cell.x = Math.max(x[f], x[f + 1]);
+          f = NF === 2 ? 0 : (Math.max(x[0], x[1]) <= Math.max(x[1], x[2]) ? 0 : 1);
+          cell.h = 2 * h + GY; cell.w = Math.round(cell.h * ar);
+          if (cell.w > tope) { cell.w = tope; cell.h = Math.round(tope / ar); }
+          cell.x = Math.max(x[f], x[f + 1]);
           x[f] = x[f + 1] = cell.x + cell.w + GX;
         } else {
-          f = x.indexOf(Math.min(x[0], x[1], x[2]));
-          cell.h = h; cell.w = Math.round(h * ar); cell.x = x[f]; x[f] += cell.w + GX;
+          f = x.indexOf(Math.min.apply(null, x));
+          cell.h = h; cell.w = Math.round(h * ar);
+          if (cell.w > tope) { cell.w = tope; cell.h = Math.round(tope / ar); }
+          cell.x = x[f]; x[f] += cell.w + GX;
         }
-        cell.y = y0 + f * (h + GY); cells.push(cell);
+        cell.y = y0 + f * (h + GY) + (ar < 0.95 ? ((2 * h + GY) - cell.h) / 2 : 0); cells.push(cell);   // la vertical que se encogió por el tope se centra en sus 2 filas
       });
-      var ancho = Math.max(x[0], x[1], x[2], 1);
+      var ancho = Math.max.apply(null, x.concat(1));
       if (mapa && cells.length) {
         // con filtro el grupo queda al centro, no arriba: si todo cabe en una sola fila se pone en fila; si no, se centra el bloque de filas
         var fila = cells.reduce(function (t, c) { return t + c.w + GX; }, 0);
