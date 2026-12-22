@@ -19,8 +19,6 @@
 .pv-zona{position:absolute;top:0;bottom:0;width:18%;z-index:5;border:0;padding:0;background:transparent;cursor:pointer}
 .pv-zona-prev{left:0;cursor:w-resize}.pv-zona-sig{right:0;cursor:e-resize}
 .pv-zona:focus-visible{outline-offset:-3px}
-.pv.preparando .pv-slide[data-d="0"] img{opacity:0;transition:none}
-.pv.aparece .pv-slide[data-d="0"] img{transition:opacity .45s ease}
 .pv.arrastrando .pv-slide{transition:none;filter:none}
 .pv.suelta,.go.suelta{--pv-dur:340ms;--pv-ease:cubic-bezier(.22,.8,.3,1)}
 .pv.sin-transicion .pv-slide,.go.sin-transicion .go-slide{transition:none}

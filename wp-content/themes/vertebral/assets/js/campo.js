@@ -17,7 +17,6 @@
   var ZINICIO = 1;                               // tamaño fijo: el que tenía el campo al 100 %
   // true: las celdas muestran el emblema (inicio); false: la foto principal (Proyectos · Galería). Lo decide la página, no el visitante.
   var modoObjeto = true;
-  if (window.VTB) { VTB.modoObjetoActivo = function () { return modoObjeto; }; }   // el router lo consulta para decidir el origen del vuelo de vuelta
   // el botón nombra la vista a la que lleva: «Lista» en Galería, «Galería» en Lista
   // Proyectos abre en Galería; la Lista solo con el botón, o al «Regresar» de una ficha a la que se llegó desde la Lista
   var leerVista = function () { var v = !!(window.VTB && VTB.volverLista); if (v) { VTB.volverLista = false; } return v; };
@@ -67,8 +66,6 @@
     var ayuda = campo.querySelector('[data-ayuda]'), lista = campo.querySelector('[data-lista]');
     var esProyectos = campo.dataset.vista === 'proyectos';
     modoObjeto = !esProyectos;
-    var cambio = VTB.cambioCampo || null; VTB.cambioCampo = null;      // llegada desde el otro campo (inicio ↔ proyectos): se parte del modo anterior y se funde al nuevo
-    if (cambio) { modoObjeto = cambio.deObjeto; }
     var enLista = false, filtrarLista = null;
 
     var limpiezas = [];
@@ -100,7 +97,7 @@
     };
     /* Galería de Proyectos (pág. 13): 3 filas; las fotos verticales ocupan 2; proporción natural. Un «ciclo» contiene todos los
        proyectos (o los del filtro) y se repite hacia los lados. En este modo la «columna» c es el número de ciclo y «r» la celda del ciclo. */
-    var mamp = esProyectos, lay = { cells: [], w: 1 }, GX = 14, GY = 24;
+    var mamp = esProyectos, lay = { cells: [], w: 1 }, GX = 14, GY = 18;
     /* Acomodos de las págs. 6, 7 y 12 del 11_DIC.pdf, en sus unidades (fila = 116). Cada hueco: x, ancho, fila, filas que ocupa.
        Se repiten en orden. Un hueco de dos filas sin foto vertical disponible se parte en dos de una fila. */
     var ACOMODOS = [
@@ -119,7 +116,10 @@
         t.h.forEach(function (q) {
           if (!cola.length) { return; }
           var x = x0 + q[0] * e, w = Math.round(q[1] * e), poner = function (i, fila, filas) {
-            cells.push({ i: i, x: x, y: y0 + fila * (h + GY), w: w, h: filas * h + (filas - 1) * GY });
+            // la foto conserva su proporción real: se ajusta dentro del hueco (sin recortar), centrada a lo ancho y pegada arriba
+            var hh = filas * h + (filas - 1) * GY, ar = datos[i].ar || 1.4, cw = w, ch = hh;
+            if (w / hh > ar) { cw = Math.round(hh * ar); } else { ch = Math.round(w / ar); }
+            cells.push({ i: i, x: x + (w - cw) / 2, y: y0 + fila * (h + GY), w: cw, h: ch });
             fin = Math.max(fin, x + w);
           };
           if (q[3] === 2) {
@@ -136,18 +136,18 @@
     };
     var armar = function () {
       var b = escena.getBoundingClientRect();
-      var y0 = Math.max(0, (W < 900 ? 150 : 98) - b.top), y1 = Math.min(H, window.innerHeight - 66 - b.top);
+      var y0 = Math.max(0, (W < 900 ? 150 : 86) - b.top), y1 = Math.min(H, window.innerHeight - 54 - b.top);
       var h = Math.max(70, (y1 - y0 - 2 * GY) / 3), x = [0, 0, 0], cells = [], sec = mapa || datos.map(function (p, i) { return i; });
       if (!mapa && W >= 900) { lay = acomodar(sec, h, y0); return; }   // sin filtro en pantallas anchas: los acomodos del PDF, con huecos
       sec.forEach(function (i) {
         var ar = datos[i].ar || 1.4, cell = { i: i }, f;
         if (ar < 0.95) {                                        // vertical: dos filas contiguas, las que terminen antes
           f = Math.max(x[0], x[1]) <= Math.max(x[1], x[2]) ? 0 : 1;
-          cell.h = 2 * h + GY; cell.w = Math.round(cell.h * Math.max(0.62, ar)); cell.x = Math.max(x[f], x[f + 1]);
+          cell.h = 2 * h + GY; cell.w = Math.round(cell.h * ar); cell.x = Math.max(x[f], x[f + 1]);
           x[f] = x[f + 1] = cell.x + cell.w + GX;
         } else {
           f = x.indexOf(Math.min(x[0], x[1], x[2]));
-          cell.h = h; cell.w = Math.round(h * Math.min(1.9, ar)); cell.x = x[f]; x[f] += cell.w + GX;
+          cell.h = h; cell.w = Math.round(h * ar); cell.x = x[f]; x[f] += cell.w + GX;
         }
         cell.y = y0 + f * (h + GY); cells.push(cell);
       });
@@ -504,125 +504,15 @@
         rejilla.style.transition = '';
         var r = t.img.getBoundingClientRect();
         vistaGuardada = { ox: ox, oy: oy, escala: escala, v: esProyectos };
-        VTB.navegar(p.url, { origen: { rect: { left: r.left, top: r.top, width: r.width, height: r.height }, src: p.grande || p.mini, desdeObjeto: t.el.classList.contains('es-objeto'), srcObjeto: t.el.classList.contains('es-objeto') ? (p.objeto || '') : ((VTB.fotoElegida && VTB.fotoElegida[p.id]) ? VTB.fotoElegida[p.id].src : '') } });
+        VTB.navegar(p.url);
       }, dur + (quieto ? 0 : 60));
     };
 
-    /* ───────── API para el router (volver desde una ficha) ───────── */
-    VTB.campo = {
-      // inicio ↔ proyectos: el router funde emblemas ↔ fotos al hacer clic, mientras carga la página nueva; devuelve lo que tarda
-      fundirA: function (valor) { if (enLista || modoObjeto === valor) { return 0; } clearTimeout(tLlegada); cambiarModo(valor); return (quieto ? DUR_QUIETO : DUR_FUNDIDO + ESPERA_OLA) + 40; },
-      rectDe: function (id) {
-        if (enLista) {
-          var pa = filaActiva && datos[parseInt(filaActiva.dataset.i, 10)];
-          return pa && pa.id === id && lFoto ? { rect: lFoto.getBoundingClientRect(), img: lFoto } : null;
-        }
-        var mejor = null, dmin = Infinity;
-        tiles.forEach(function (t) {
-          if (datos[t.i].id !== id) { return; }
-          var r = t.img.getBoundingClientRect(), d = Math.hypot(r.left + r.width / 2 - W / 2, r.top + r.height / 2 - H / 2);
-          if (d < dmin) { dmin = d; mejor = t; }
-        });
-        return mejor ? { rect: mejor.img.getBoundingClientRect(), img: mejor.img } : null;
-      },
-    };
-
-
-
-    /* ───────── Interruptor Objetos / Foto principal ───────── */
-    var btnModo = campo.querySelector('[data-modo]');
-    var pintarModo = function () {
-      if (!btnModo) { return; }
-      btnModo.setAttribute('aria-checked', modoObjeto ? 'true' : 'false');
-      var rot = btnModo.querySelector('.campo-modo-t'); if (rot) { rot.textContent = modoObjeto ? 'Emblemas' : 'Imágenes'; }   // la palabra nombra lo que se muestra
-    };
-    // fotos ↔ objetos: la imagen nueva «crece» desde la silueta de la anterior (o se recoge hasta ella) mientras la vieja se desvanece.
-    // Una copia de la imagen anterior queda encima; ambas se recortan con clip-path hacia/desde la caja visible de la otra, así el cambio se lee como
-    // una sola pieza que se transforma. Ola radial desde el centro de la pantalla. Sólo cambian las piezas que tienen objeto.
-    var DUR_FUNDIDO = 680, ESPERA_OLA = 260, DUR_QUIETO = 220;
-    var EASE_MORPH = 'cubic-bezier(.16,1,.3,1)', EASE_SALE = 'cubic-bezier(.4,0,.2,1)';
-    // caja realmente visible de una imagen (con object-fit:contain deja bandas vacías alrededor del objeto)
-    var cajaVisible = function (img, r, ajuste) {
-      var nw = img.naturalWidth, nh = img.naturalHeight;
-      if (ajuste !== 'contain' || !nw || !nh) { return { l: r.left, t: r.top, w: r.width, h: r.height }; }
-      var k = Math.min(r.width / nw, r.height / nh), w = nw * k, h = nh * k;
-      return { l: r.left + (r.width - w) / 2, t: r.top + (r.height - h) / 2, w: w, h: h };
-    };
-    var recorteHacia = function (v, caja) {     // inset() que deja visible sólo «v» dentro de la caja «caja» (porcentajes; nunca negativos)
-      var c = function (x) { return Math.max(0, x).toFixed(2) + '%'; };
-      return 'inset(' + c((v.t - caja.top) / caja.height * 100) + ' ' + c((caja.right - v.l - v.w) / caja.width * 100) + ' ' + c((caja.bottom - v.t - v.h) / caja.height * 100) + ' ' + c((v.l - caja.left) / caja.width * 100) + ')';
-    };
-    var fundir = function (t, espera) {
-      var tok = t.tok = (t.tok || 0) + 1;
-      if (t.fantasma) {                                   // interrumpido: se deshace el fundido en curso y la pieza queda en su estado final
-        t.fantasma.remove(); t.fantasma = null; t.img.getAnimations().forEach(function (a) { a.cancel(); });
-        t.img.style.opacity = ''; t.img.style.transition = '';
-        ponerImagen(t.el, t.img, datos[t.i]); return;
-      }
-      var cs = getComputedStyle(t.img), op = parseFloat(cs.opacity) || 1, ajusteAntes = cs.objectFit;
-      var rAntes = t.img.getBoundingClientRect(), vAntes = cajaVisible(t.img, rAntes, ajusteAntes);
-      var eraObjeto = t.el.classList.contains('es-objeto');
-      var fantasma = t.img.cloneNode(false);              // copia exacta de la imagen actual (misma fuente y tamaño)
-      fantasma.decoding = 'sync';                         // se pinta en el mismo cuadro: si no, un instante se vería el contenido nuevo y luego volvería el viejo
-      fantasma.style.gridArea = '1 / 1'; fantasma.style.objectFit = ajusteAntes; fantasma.style.pointerEvents = 'none'; fantasma.setAttribute('aria-hidden', 'true');
-      t.img.style.gridArea = '1 / 1';
-      t.el.appendChild(fantasma); t.fantasma = fantasma;
-      t.img.style.transition = 'none'; t.img.style.opacity = '0';   // la real nace invisible (sin transición CSS) hasta que arranque su fundido
-      ponerImagen(t.el, t.img, datos[t.i]);               // la imagen real pasa al nuevo contenido
-      var listo = t.img.decode ? t.img.decode().catch(function () {}) : Promise.resolve();
-      listo.then(function () {
-        if (t.tok !== tok) { return; }
-        var fin = function () {                           // devolver el control a la hoja de estilos sin que salte ni se anime
-          if (t.tok !== tok) { return; }
-          t.img.getAnimations().forEach(function (a) { a.cancel(); });   // un fill 'both' terminado seguiría imponiendo el estado sobre la hoja de estilos
-          t.img.style.opacity = ''; void t.img.offsetWidth; t.img.style.transition = '';
-        };
-        var quita = function () { if (t.fantasma === fantasma) { fantasma.remove(); t.fantasma = null; } };
-        if (quieto) {                                     // movimiento reducido: sólo un fundido breve, sin recortes ni escalas
-          var o = { duration: DUR_QUIETO, easing: 'ease-out', fill: 'both' };
-          t.img.animate([{ opacity: 0 }, { opacity: op }], o).onfinish = fin;
-          fantasma.animate([{ opacity: op }, { opacity: 0 }], o).onfinish = quita; return;
-        }
-        var rDespues = t.img.getBoundingClientRect(), vDespues = cajaVisible(t.img, rDespues, getComputedStyle(t.img).objectFit);
-        var llegaObjeto = !eraObjeto;                     // el cambio es foto → emblema (o al revés)
-        var cEntra = recorteHacia(vAntes, rDespues), cSale = recorteHacia(vDespues, rAntes);
-        var base = { delay: espera || 0, fill: 'both' };
-        // entra: la silueta aparece rápido y la caja se abre (o, si es un emblema, se asienta con un ligero crecimiento)
-        t.img.animate([{ clipPath: llegaObjeto ? 'inset(0% 0% 0% 0%)' : cEntra }, { clipPath: 'inset(0% 0% 0% 0%)' }], Object.assign({ duration: DUR_FUNDIDO, easing: EASE_MORPH }, base));
-        t.img.animate([{ opacity: 0 }, { opacity: op }], Object.assign({ duration: Math.round(DUR_FUNDIDO * 0.55), easing: 'ease-out' }, base));
-        if (llegaObjeto) { t.img.animate([{ transform: 'scale(.9)' }, { transform: 'scale(1)' }], Object.assign({ duration: DUR_FUNDIDO, easing: EASE_MORPH }, base)).onfinish = fin; }
-        else { t.img.animate([{ transform: 'scale(1)' }, { transform: 'scale(1)' }], Object.assign({ duration: DUR_FUNDIDO }, base)).onfinish = fin; }
-        // sale: la anterior se recoge hacia la silueta de la nueva mientras se desvanece, más rápido de lo que la otra entra
-        var dSale = Math.round(DUR_FUNDIDO * 0.7);
-        fantasma.animate([{ clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: llegaObjeto ? cSale : 'inset(0% 0% 0% 0%)' }], Object.assign({ duration: dSale, easing: EASE_SALE }, base));
-        fantasma.animate([{ opacity: op, transform: 'scale(1)' }, { opacity: 0, transform: eraObjeto ? 'scale(.94)' : 'scale(1)' }], Object.assign({ duration: dSale, easing: EASE_SALE }, base)).onfinish = quita;
-      });
-    };
-    var cambiarModo = function (valor) {
-      if (modoObjeto === valor) { return; }
-      modoObjeto = valor; pintarModo();
-      var cx = innerWidth / 2, cy = innerHeight / 2, maxD = Math.hypot(cx, cy) || 1;
-      tiles.forEach(function (t) {
-        if (!datos[t.i].objeto) { ponerImagen(t.el, t.img, datos[t.i]); return; }
-        var r = t.el.getBoundingClientRect();
-        fundir(t, quieto ? 0 : Math.min(1, Math.hypot(r.left + r.width / 2 - cx, r.top + r.height / 2 - cy) / maxD) * ESPERA_OLA);
-      });
-    };
-    if (btnModo) {
-      pintarModo();
-      oyente(btnModo, 'click', function () { clearTimeout(tLlegada); cambiarModo(!modoObjeto); try { localStorage.setItem('vtb_modo', modoObjeto ? 'objetos' : 'fotos'); } catch (e) {} });
-    }
-    // «Proyectos» del menú llega con ?modo=fotos: el campo abre con las fotos y, tras una pausa, el interruptor se enciende solo para que se vea el cambio
-    var tLlegada = 0;
     var tipParam = (/[?&]filtro=([^&#]+)/.exec(location.search) || [])[1];
     tipParam = tipParam ? decodeURIComponent(tipParam) : '';
     if (tipParam) {
       // una tipología del menú: el campo abre con las fotos, sin encender los objetos, y con ese filtro activo
-      modoObjeto = false; pintarModo();
-    }
-    if (cambio && modoObjeto === esProyectos) {          // inicio → proyectos: los emblemas se funden en fotos (y al revés)
-      tLlegada = setTimeout(function () { cambiarModo(!esProyectos); }, quieto ? 0 : 140);
-      limpiezas.push(function () { clearTimeout(tLlegada); });
+      modoObjeto = false;
     }
 
     /* ───────── Filtro: botón arriba a la derecha + cajón lateral. Sólo se muestran los proyectos elegidos ───────── */
@@ -689,7 +579,7 @@
     };
     // llegada desde el menú: «Proyectos» limpia el filtro; una tipología lo deja con esa tipología.
     // Al pasar de un campo al otro (inicio ↔ proyectos) el filtro tampoco se conserva: cada uno empieza sin filtro (al volver de una ficha, sí)
-    if (tipParam || VTB.reiniciarFiltro || cambio) {
+    if (tipParam || VTB.reiniciarFiltro) {
       VTB.reiniciarFiltro = false;
       filtroGuardado = { tip: [], pais: [], ctx: [], kw: [], est: [] }; busqueda = '';
       if (tipParam && pildoras.some(function (p) { return p.dataset.grupo === 'tip' && p.dataset.valor === tipParam; })) { filtroGuardado.tip = [tipParam]; }
@@ -769,32 +659,9 @@
     if (mapa && !volverMatch) { centrarGrupo(); }
     aplicar(); pintarZoom(); sincronizar(); actualizarFoco();
 
-    // llegada desde el otro campo: cada pieza viaja desde donde estaba su imagen hasta su sitio. Las animaciones nacen en pausa (en su primer cuadro, tapadas por el campo viejo)
-    // y el router las suelta en el mismo cuadro en que retira el campo viejo, para que el relevo sea invisible. Sin router (o si tarda), arrancan solas.
-    var llegada = VTB.llegada = { anims: [], jugado: false, play: function () { if (llegada.jugado) { return; } llegada.jugado = true; llegada.anims.forEach(function (a) { try { a.play(); } catch (e) {} }); } };
-    if (cambio && !quieto && VTB.cajasCampo) {
-      var cajas = VTB.cajasCampo, cx0 = innerWidth / 2, cy0 = innerHeight / 2, maxD0 = Math.hypot(cx0, cy0) || 1;
-      tiles.forEach(function (t) {
-        var a = cajas[datos[t.i].id], er = t.el.getBoundingClientRect(), b = t.img.getBoundingClientRect(), an;
-        if (a && b.width && b.height) {
-          delete cajas[datos[t.i].id];
-          var ox = b.left - er.left, oy = b.top - er.top, dist = Math.min(1, Math.hypot(b.left + b.width / 2 - cx0, b.top + b.height / 2 - cy0) / maxD0);
-          an = t.el.animate([{ transformOrigin: ox + 'px ' + oy + 'px', transform: 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px) scale(' + (a.width / b.width) + ',' + (a.height / b.height) + ')' }, { transformOrigin: ox + 'px ' + oy + 'px', transform: 'none' }], { duration: 780, delay: Math.round(dist * 140), easing: 'cubic-bezier(.65,0,.2,1)', fill: 'backwards' });
-        } else { an = t.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 260, fill: 'backwards' }); }
-        an.pause(); llegada.anims.push(an);
-      });
-      var tl = setTimeout(llegada.play, 1500); limpiezas.push(function () { clearTimeout(tl); });
-    }
-    VTB.cajasCampo = null;
     // el panel no empieza vacío: muestra el proyecto que queda al centro (o al que se vuelve)
-    if (cambio && panel) { panel.style.transition = 'none'; }        // llegada desde el otro campo: el panel ya estaba lleno, no se vuelve a fundir
     // inicio ↔ proyectos: el panel NO hereda el proyecto que se mostraba; empieza vacío con el lema, como en una carga normal
-    var pSigue = null; if (cambio) { panelGuardado = null; }
-    var quietoAntes = quieto; if (pSigue) { quieto = true; }           // sin la animación de cambio de proyecto
-    if (pSigue) { llenarPanel(pSigue); }
     // al cargar, la columna queda vacía y se ve el lema; el primer proyecto bajo el cursor la llena (y el lema se va)
-    quieto = quietoAntes;
-    if (cambio && panel) { void panel.offsetWidth; requestAnimationFrame(function () { panel.style.transition = ''; }); }
     if (volverA) { var iv = datos.findIndex(function (p) { return p.id === volverA; }); if (iv > -1) { panelId = null; llenarPanel(datos[iv]); } }
 
     /* ───────── Proyectos · modo Lista ───────── */
@@ -897,13 +764,9 @@
 
     oyente(window, 'resize', function () { medir(); aplicar(); pedirTick(); });
 
-    limpiezas.push(function () { document.body.style.backgroundPosition = ''; document.body.style.transition = ''; parar(); if (raf) { cancelAnimationFrame(raf); } VTB.campo = null; });
+    limpiezas.push(function () { document.body.style.backgroundPosition = ''; document.body.style.transition = ''; parar(); if (raf) { cancelAnimationFrame(raf); } });
     return function () {
       vistaGuardada = { ox: ox, oy: oy, escala: escala, v: esProyectos }; panelGuardado = panelId;
-      if (!enLista) {                                          // dónde estaba cada pieza (su imagen), por si lo siguiente es el otro campo: las nuevas viajan desde ahí
-        VTB.cajasCampo = {};
-        tiles.forEach(function (t) { var r = t.img.getBoundingClientRect(); if (r.width && r.right > 0 && r.left < window.innerWidth && r.bottom > 0 && r.top < window.innerHeight) { VTB.cajasCampo[datos[t.i].id] = r; } });
-      }
       limpiezas.forEach(function (f) { f(); });
     };
   });

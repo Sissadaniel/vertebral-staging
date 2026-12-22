@@ -99,9 +99,9 @@ a.vt-fila-enlace:hover{padding-left:14px;color:var(--acento)}
 .cf{display:flex;flex-direction:column;gap:18px}
 .cf p{margin:0}
 .cf-trampa{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.cf-campo input,.cf-campo textarea{display:block;box-sizing:border-box;width:100%;background:transparent;border:0;border-bottom:1px solid rgb(0 0 0 / .3);border-radius:0;padding:8px 0;color:var(--texto);font-family:var(--mono);font-size:14px;letter-spacing:.3em;resize:none;transition:border-color .2s ease}
+.cf-campo input,.cf-campo textarea{display:block;box-sizing:border-box;width:100%;background:transparent;border:0;border-bottom:1px solid rgb(0 0 0 / .55);border-radius:0;padding:8px 0;color:var(--texto);font-family:var(--mono);font-size:14px;letter-spacing:.3em;resize:none;transition:border-color .2s ease}
 .cf-campo textarea{min-height:38px;max-height:30vh;field-sizing:content;line-height:1.5}
-.cf-campo ::placeholder{color:rgb(0 0 0 / .45)}
+.cf-campo ::placeholder{color:rgb(0 0 0 / .72)}
 .cf-campo input:focus,.cf-campo textarea:focus{outline:0;border-bottom-color:var(--acento)}
 .cf-nombre{margin-top:clamp(12px,5vw,80px)!important}
 .cf-envio button{appearance:none;background:none;border:0;border-bottom:1px solid currentColor;padding:4px 0;color:var(--texto);cursor:pointer;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
@@ -111,7 +111,7 @@ a.vt-fila-enlace:hover{padding-left:14px;color:var(--acento)}
 .cf-estado{min-height:1.4em;font-size:13px}
 .cf-estado.es-error{color:var(--acento)}
 .cf-aviso{font-size:10px}
-.cf-aviso a{color:rgb(0 0 0 / .5)}
+.cf-aviso a{color:rgb(0 0 0 / .8)}
 .ctc-datos{display:flex;flex-direction:column;gap:22px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;line-height:1.7}
 .ctc-datos p{display:flex;flex-direction:column;margin:0}
 .ctc-datos span{text-transform:uppercase}
@@ -125,7 +125,7 @@ a.vt-fila-enlace:hover{padding-left:14px;color:var(--acento)}
   .ctc-form{grid-column:2;grid-row:1;align-self:end}
   .cf{gap:1.4vh}
   .cf-envio{margin-top:8px!important}
-  .ctc-datos{grid-column:3;grid-row:1;align-self:end;gap:clamp(14px,3.4vh,40px);font-size:clamp(9px,.74vw,14px);letter-spacing:.04em}
+  .ctc-datos{grid-column:3;grid-row:1;align-self:end;gap:clamp(14px,3.4vh,40px);font-size:clamp(11px,.85vw,15px);letter-spacing:.04em}
   .ctc-lema{grid-column:1;grid-row:2}
 }
 

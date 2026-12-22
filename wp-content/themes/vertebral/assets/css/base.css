@@ -173,10 +173,10 @@ html.cursor-propio textarea,html.cursor-propio input:not([type="button"]):not([t
 .cursor-punto.visible{opacity:1}
 .cursor-punto.texto{opacity:0}
 /* el halo claro mantiene la cruz visible sobre fotos oscuras */
-.cursor-punto::before,.cursor-punto::after{content:"";position:absolute;background:#000;box-shadow:0 0 0 .5px rgb(255 255 255 / .75)}
-.cursor-punto::before{left:-42px;top:-.5px;width:84px;height:1px}
-.cursor-punto::after{left:-.5px;top:-42px;width:1px;height:84px}
-.cursor-punto i{position:absolute;z-index:1;left:-4px;top:-4px;width:8px;height:8px;box-sizing:border-box;border:1px solid #000;background:transparent;box-shadow:0 0 0 .5px rgb(255 255 255 / .75);transition:transform .16s cubic-bezier(.16,1,.3,1),background-color .16s ease,border-color .16s ease}
+.cursor-punto::before,.cursor-punto::after{content:"";position:absolute;background:#000}
+.cursor-punto::before{left:-24px;top:-.5px;width:48px;height:1px}
+.cursor-punto::after{left:-.5px;top:-24px;width:1px;height:48px}
+.cursor-punto i{position:absolute;z-index:1;left:-2.5px;top:-2.5px;width:5px;height:5px;box-sizing:border-box;border:1px solid #000;background:transparent;transition:transform .16s cubic-bezier(.16,1,.3,1),background-color .16s ease,border-color .16s ease}
 .cursor-punto.sobre i{transform:scale(1.25);background:#f74f14;border-color:#f74f14}
 .cursor-punto.presion i{transform:scale(.8)}
 .cursor-punto.sobre.presion i{transform:scale(1)}

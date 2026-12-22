@@ -123,17 +123,18 @@
     };
     var rafArr = 0, dxArr = 0, tSuelta = 0;
     var pintarArrastreRaf = function (dx) { dxArr = dx; if (!rafArr) { rafArr = requestAnimationFrame(function () { rafArr = 0; pintarArrastre(dxArr); }); } };
-    var soltar = function (dx) {
+    var soltar = function (dx, rapido) {
       pv.classList.remove('arrastrando');
       pv.classList.add('suelta'); clearTimeout(tSuelta); tSuelta = setTimeout(function () { pv.classList.remove('suelta'); }, 420);   // al soltar, continúa desde donde está: más corto y sin arranque lento
       if (rafArr) { cancelAnimationFrame(rafArr); rafArr = 0; }
       for (var i = Math.max(0, actual - 3); i <= Math.min(n - 1, actual + 3); i++) { ['--d', '--s', '--o', '--dx'].forEach(function (v) { slides[i].style.removeProperty(v); }); }
-      if (Math.abs(dx) > Math.min(110, innerWidth * 0.12)) { ir(actual + (dx < 0 ? 1 : -1)); }
+      // un arrastre ya hecho manda sobre el bloqueo de la transición anterior; basta un arrastre corto (8 % del ancho) o un gesto rápido
+      if (Math.abs(dx) > Math.min(80, innerWidth * 0.08) || (rapido && Math.abs(dx) > 24)) { bloqueado = false; clearTimeout(tBloqueo); ir(actual + (dx < 0 ? 1 : -1)); }
     };
     oyente(escena, 'dragstart', function (e) { e.preventDefault(); });   // el enlace/imagen no se arrastra como archivo
     oyente(escena, 'pointerdown', function (e) {
-      if (e.pointerType !== 'mouse' || e.button !== 0 || n < 2 || bloqueado) { return; }
-      arr = { x: e.clientX, id: e.pointerId, dx: 0 }; movido = false;
+      if (e.pointerType !== 'mouse' || e.button !== 0 || n < 2) { return; }
+      arr = { x: e.clientX, id: e.pointerId, dx: 0, t: Date.now() }; movido = false;
     });
     oyente(window, 'pointermove', function (e) {
       if (!arr || e.pointerId !== arr.id) { return; }
@@ -143,8 +144,8 @@
     });
     var fin = function (e) {
       if (!arr || e.pointerId !== arr.id) { return; }
-      var dx = arr.dx, vino = movido; arr = null;
-      if (vino) { soltar(dx); }
+      var dx = arr.dx, vino = movido, rapido = Date.now() - arr.t < 350; arr = null;
+      if (vino) { soltar(dx, rapido); }
     };
     oyente(window, 'pointerup', fin); oyente(window, 'pointercancel', fin);
     // un arrastre no debe contar como clic (cambiaría de imagen)
@@ -237,7 +238,7 @@
         var tok = ++fichaTok, s0 = pv.querySelector('.pv-slide[data-i="0"]');
         if (!s0 || s0.dataset.d !== '0') { pv.classList.remove('carta-lista'); return; }
         var im = s0.querySelector('img');
-        if (pv.classList.contains('preparando') || (im && !im.complete)) { return; }   // se reintenta al terminar el vuelo / cargar la imagen
+        if (im && !im.complete) { return; }   // se reintenta al cargar la imagen
         var an = s0.getAnimations({ subtree: true }).map(function (x) { return x.finished.catch(function () {}); });
         Promise.all(an).then(function () { if (tok === fichaTok && s0.dataset.d === '0') { requestAnimationFrame(function () { if (tok === fichaTok) { pv.classList.add('carta-lista'); } }); } });
       };
@@ -254,9 +255,7 @@
       limpiezas.push(dsPv.destruir);
       var im0 = pv.querySelector('.pv-slide[data-i="0"] img');
       if (im0) { oyente(im0, 'load', revisarCarta); }
-      var prepPrev = pv.classList.contains('preparando');
-      var moC = new MutationObserver(function () { var p = pv.classList.contains('preparando'); if (p !== prepPrev) { prepPrev = p; revisarCarta(); } }); moC.observe(pv, { attributes: true, attributeFilter: ['class'] });   // fin del vuelo (.preparando se quita)
-      limpiezas.push(function () { moC.disconnect(); fichaTok++; });
+      limpiezas.push(function () { fichaTok++; });
       revisarCarta();
     }
 

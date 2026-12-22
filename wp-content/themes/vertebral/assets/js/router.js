@@ -1,13 +1,10 @@
-/* Vertebral · navegación sin cortes con el DOM.
- * Los enlaces internos no recargan la página: se pide el HTML de destino, se sustituye solo el <main> y la imagen clave
- * (miniatura del campo, tarjeta del listado, imagen del deslizador) vuela de su posición a la nueva con una animación
- * continua. El botón «atrás» deshace el viaje (vuelve volando a su miniatura). Si algo falla, se navega de forma normal. */
+/* Vertebral · navegación sin recargar con el DOM.
+ * Los enlaces internos no recargan la página: se pide el HTML de destino, se sustituye solo el <main> y la vista nueva entra con un
+ * único fundido (CSS .sitio-main.entra). Si algo falla, se navega de forma normal. */
 (function () {
   'use strict';
   var VTB = window.VTB;
   var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var EASE = 'cubic-bezier(0.76, 0, 0.24, 1)';
-  var VUELO_MS = 700;
   // prefijo de la ruta cuando el sitio cuelga de una subcarpeta (staging estático en GitHub Pages); vacío en el sitio normal
   var BASE = (document.documentElement.getAttribute('data-base') || '').replace(/\/$/, '');
   var rp = function (p) { return BASE && p.indexOf(BASE) === 0 ? (p.slice(BASE.length) || '/') : p; };
@@ -50,72 +47,6 @@
       else if (/^\?filtro=/.test(u.search)) { actual = enHome && location.search === u.search; }
       if (actual) { a.setAttribute('aria-current', 'page'); } else { a.removeAttribute('aria-current'); }
     });
-  }
-
-  var espera = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
-  // decode() puede no resolverse si la pestaña no pinta (en segundo plano): nunca debe bloquear la navegación
-  var conLimite = function (p, ms) { return Promise.race([p, espera(ms || 600)]); };
-  var rectDe = function (el) { var r = el.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; };
-  var visible = function (r) { return r && r.width > 0 && r.top < innerHeight && r.top + r.height > 0 && r.left < innerWidth && r.left + r.width > 0; };
-
-  /* Imagen fija que vuela de un rectángulo a otro (ambos con la misma proporción): cubre el cambio de DOM sin parpadeo. */
-  function prepararVuelo(src, desde, srcObjeto, contener) {
-    var img = new Image();
-    img.src = src; img.alt = ''; img.className = 'vtb-hero';
-    img.style.cssText = 'left:' + desde.left + 'px;top:' + desde.top + 'px;width:' + desde.width + 'px;height:' + desde.height + 'px' + (contener ? ';object-fit:contain' : '');   // si la imagen del vuelo es un emblema, nunca se recorta
-    document.body.appendChild(img);
-    // si la pieza de origen era un objeto sin fondo, el objeto se queda encima y se disuelve en la foto durante el vuelo
-    var objeto = null;
-    if (srcObjeto) {
-      objeto = new Image(); objeto.src = srcObjeto; objeto.alt = ''; objeto.className = 'vtb-hero';
-      objeto.style.cssText = img.style.cssText; objeto.style.zIndex = '201'; objeto.style.objectFit = 'contain';
-      img.style.opacity = '0';                                     // la foto aparece fundiéndose mientras el objeto se disuelve
-      document.body.appendChild(objeto);
-    }
-    var final = null;       // capa del objeto al que se disuelve la foto al llegar (vuelta a una miniatura que es un objeto)
-    var limpiar = function () { img.remove(); if (objeto) { objeto.remove(); } if (final) { final.remove(); } };
-    // las imágenes del vuelo deben estar decodificadas ANTES de cambiar el DOM; si no, hay un instante en que la miniatura ya no está y el vuelo aún no se pinta
-    var listo = Promise.all([img, objeto].filter(Boolean).map(function (i) { return i.decode ? i.decode().catch(function () {}) : Promise.resolve(); }));
-    return {
-      listo: listo,
-      // espejo de la ida: la foto vuela y, durante el último tramo, se disuelve en el objeto que la espera en la miniatura
-      agregarObjetoFinal: function (src) {
-        final = new Image(); final.src = src; final.alt = ''; final.className = 'vtb-hero';
-        final.style.cssText = img.style.cssText; final.style.zIndex = '201'; final.style.opacity = '0'; final.style.objectFit = 'contain';
-        document.body.appendChild(final);
-        return final.decode ? final.decode().catch(function () {}) : Promise.resolve();
-      },
-      volar: function (hasta, opciones) {
-        opciones = opciones || {};
-        return new Promise(function (resolver) {
-          var fin = function () {
-            // al llegar se descubre la imagen real debajo y el vuelo se funde encima: sin salto de recorte ni de nitidez
-            if (opciones.alLlegar) { opciones.alLlegar(); opciones.alLlegar = null; }
-            if (opciones.fundirAlFinal && !quieto) { var f = img.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-out', fill: 'forwards' }); f.onfinish = function () { limpiar(); resolver(); }; }
-            else { limpiar(); resolver(); }
-          };
-          if (quieto || !hasta) { limpiar(); resolver(); return; }
-          var marcos = [{ left: desde.left + 'px', top: desde.top + 'px', width: desde.width + 'px', height: desde.height + 'px' },
-                        { left: hasta.left + 'px', top: hasta.top + 'px', width: hasta.width + 'px', height: hasta.height + 'px' }];
-          var opt = { duration: VUELO_MS, easing: EASE, fill: 'forwards' };
-          if (objeto) {
-            objeto.animate(marcos, opt);
-            objeto.animate([{ opacity: 1 }, { opacity: 0 }], { duration: VUELO_MS * 0.6, easing: 'ease-in-out', fill: 'forwards' });
-            img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: VUELO_MS * 0.6, easing: 'ease-in-out', fill: 'forwards' });
-          }
-          if (final) {
-            var t0 = VUELO_MS * 0.4, t1 = VUELO_MS * 0.6;      // ida: el objeto se disuelve en el primer 60 %; vuelta: aparece en el último 60 %
-            final.animate(marcos, opt);
-            final.animate([{ opacity: 0 }, { opacity: 1 }], { duration: t1, delay: t0, easing: 'ease-in-out', fill: 'both' });
-            img.animate([{ opacity: 1 }, { opacity: 0 }], { duration: t1, delay: t0, easing: 'ease-in-out', fill: 'forwards' });
-          }
-          var a = img.animate(marcos, opt);
-          a.onfinish = fin; a.oncancel = fin;
-        });
-      },
-      quitar: limpiar,
-      tieneFinal: function () { return !!final; },
-    };
   }
 
   function enlaceInterno(a) {
@@ -204,14 +135,6 @@
     var menuAbierto = a.closest('.wp-block-navigation__responsive-container.is-menu-open');   // un enlace del menú lo cierra
     if (menuAbierto) { var cerrar = menuAbierto.querySelector('.wp-block-navigation__responsive-container-close'); if (cerrar) { cerrar.click(); } }
     var opts = {};
-    var tarjeta = a.closest('.pieza-enlace');
-    if (tarjeta) { opts.imgOrigen = tarjeta.querySelector('img.base'); }     // listado → ficha: vuela la foto de la tarjeta
-    if (a.closest('[data-lista-fila]')) {                                      // Proyectos · Lista → ficha: vuela la foto grande de la derecha
-      var lf = document.querySelector('.lista-detalle.visible .lista-foto');
-      if (lf && lf.complete && lf.naturalWidth && a.classList.contains('activa')) { opts.imgOrigen = lf; }
-    }
-    var obraParecida = a.closest('.tarjeta');                                // «Obra parecida» → otra ficha: mismo vuelo que del campo a un proyecto
-    if (obraParecida && !opts.imgOrigen) { var im = obraParecida.querySelector('.tarjeta-img img'); if (im && im.complete && im.naturalWidth) { opts.imgOrigen = im; } }
     navegar(a.href, opts);
   });
   document.addEventListener('pointerover', function (e) {                    // precarga al apuntar: la ficha llega antes del clic
