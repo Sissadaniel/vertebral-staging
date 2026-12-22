@@ -88,10 +88,36 @@
   .nos-estudio .nos-piedra{left:16.9vw;bottom:0;width:10.4vw;max-width:none}
   .nos-estudio .nos-piedra .nos-img{height:auto}
   .nos-catedral{left:39vw;bottom:0;white-space:nowrap;font-size:clamp(14px,1.15vw,22px)}
-  .nos-mini{left:55.7vw;width:10.25vw;height:15.35vw}
-  .nos-mini-1{top:0}.nos-mini-2{top:16.1vw}.nos-mini-3{top:32.2vw}
+  .nos-minis{left:55.7vw;top:0;width:10.25vw;height:47.55vw}
+  .nos-minis-lista{display:flex;flex-direction:column;gap:.75vw;height:100%}
+  .nos-mini{flex:0 0 15.35vw;width:100%;height:15.35vw}
+  .nos-mini.fuera{display:none}
+  .nos-flecha-arriba{top:.6vw}.nos-flecha-abajo{bottom:.6vw}
   .nos-catedral-foto{left:66.7vw;right:var(--margen-borde,20px);top:0;height:47.55vw}
+  .nos-grande-capa,.nos-grande-capa .nos-img{display:block;width:100%;height:100%}
   .nos-aao-fin{left:var(--margen-borde,20px);bottom:0}
 }
 @keyframes nos-det{from{opacity:0;transform:translateX(-8px)}}
 @media (prefers-reduced-motion:reduce){.nos-premios li .nos-premio-det{animation:none}.nos-premios h2 i{transition:none}}
+
+/* nuestro estudio: miniaturas deslizables + foto grande (21-dic, pedido de Sebastián) */
+.nos-minis-lista{list-style:none;margin:0;padding:0}
+.nos-mini button{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer;opacity:.55;transition:opacity .25s ease}
+.nos-mini button:hover,.nos-mini button[aria-pressed="true"]{opacity:1}
+.nos-mini button:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+.nos-mini .nos-img{display:block;width:100%;height:100%;object-fit:cover}
+.nos-flecha{position:absolute;left:50%;transform:translateX(-50%);z-index:2;display:flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:#F9F9F9;color:#000;cursor:pointer}
+.nos-flecha:hover{color:var(--naranja)}
+.nos-flecha:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+.nos-grande-capa{position:absolute;inset:0;opacity:0;transition:opacity .45s cubic-bezier(0,0,.2,1)}
+.nos-grande-capa.activa{opacity:1}
+.nos-grande-capa .nos-img{width:100%;height:100%;object-fit:cover}
+@media (max-width:899px){
+  .nos-catedral-foto{order:6;aspect-ratio:4/5;width:100%;position:relative}
+  .nos-minis{order:7}
+  .nos-aao-fin{order:8}
+  .nos-minis-lista{flex-direction:row;overflow-x:auto;gap:8px}
+  .nos-mini{flex:0 0 28vw;height:36vw}
+  .nos-flecha{display:none}
+}
+@media (prefers-reduced-motion:reduce){.nos-grande-capa,.nos-mini button{transition:none}}

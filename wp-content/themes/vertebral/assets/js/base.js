@@ -80,7 +80,7 @@ window.VTB.montar.push(function (raiz) {
   var TEXTO = 'textarea,input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="range"])';
   window.addEventListener('pointermove', function (e) {
     if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') { return; }
-    pos.style.transform = 'translate3d(' + e.clientX + 'px,' + e.clientY + 'px,0)';
+    pos.style.transform = 'translate3d(' + Math.round(e.clientX) + 'px,' + Math.round(e.clientY) + 'px,0)';
     pos.classList.add('visible');
     pos.classList.toggle('texto', !!(e.target && e.target.matches && e.target.matches(TEXTO)));
     var t = e.target && e.target.closest ? e.target.closest(SEL) : null;
@@ -101,5 +101,23 @@ document.addEventListener('click', function (e) {
     t.setAttribute('aria-expanded', abierto ? 'true' : 'false');
   } else {
     window.scrollTo({ top: document.documentElement.scrollHeight, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+});
+
+/* Nosotros · «nuestro estudio»: las flechas desplazan las 3 miniaturas visibles; una miniatura elegida pasa a la foto grande (delegado: sirve tras navegar con el router). */
+document.addEventListener('click', function (e) {
+  var sl = e.target.closest && e.target.closest('[data-nos-slider]');
+  if (!sl) { return; }
+  var n = parseInt(sl.getAttribute('data-n'), 10) || 0, lis = sl.querySelectorAll('.nos-mini');
+  var paso = e.target.closest('[data-nos-paso]'), ver = e.target.closest('[data-nos-ver]');
+  if (paso && n > 3) {
+    var ini = (parseInt(sl.getAttribute('data-ini'), 10) || 0) + parseInt(paso.getAttribute('data-nos-paso'), 10);
+    ini = ((ini % n) + n) % n; sl.setAttribute('data-ini', ini);
+    lis.forEach(function (li) { var i = parseInt(li.getAttribute('data-i'), 10); li.classList.toggle('fuera', ((i - ini + n) % n) > 2); li.style.order = (i - ini + n) % n; });
+  }
+  if (ver) {
+    var k = ver.getAttribute('data-nos-ver'), est = sl.closest('.nos-estudio');
+    sl.querySelectorAll('[data-nos-ver]').forEach(function (b) { b.setAttribute('aria-pressed', b === ver ? 'true' : 'false'); });
+    if (est) { est.querySelectorAll('.nos-grande-capa').forEach(function (c) { c.classList.toggle('activa', c.getAttribute('data-i') === k); }); }
   }
 });

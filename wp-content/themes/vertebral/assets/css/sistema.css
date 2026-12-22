@@ -119,9 +119,9 @@ a.vt-fila-enlace:hover{padding-left:14px;color:var(--acento)}
 .ctc-datos a:hover{color:var(--acento)}
 .ctc-lema{display:flex;gap:clamp(16px,2.4vw,44px);margin:0;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
 @media (min-width:900px){
-  .ctc{--alto:min(46.3vw,calc(100svh - var(--header-alto,76px) - 90px));display:grid;grid-template-columns:66.7vw minmax(0,15.6vw) minmax(0,1fr);grid-template-rows:var(--alto) auto;column-gap:1.6vw;row-gap:24px;padding-bottom:20px}
+  .ctc{--alto:min(46.3vw,calc(100svh - var(--header-alto,76px) - 90px));display:grid;grid-template-columns:min(32vw,calc(var(--alto) * .69)) minmax(0,15.8vw) minmax(0,1fr);grid-template-rows:var(--alto) auto;column-gap:1.6vw;row-gap:24px;padding-bottom:20px}
   .ctc-foto{grid-column:1;grid-row:1;min-height:420px;height:100%}
-  .ctc-foto img{height:100%;object-fit:cover}
+  .ctc-foto img{height:100%;object-fit:cover;object-position:88% 50%}   /* 21-dic: imagen vertical compacta (pág. 53 del 11_DIC.pdf); recorte de la foto ancha */
   .ctc-form{grid-column:2;grid-row:1;align-self:end}
   .cf{gap:1.4vh}
   .cf-envio{margin-top:8px!important}

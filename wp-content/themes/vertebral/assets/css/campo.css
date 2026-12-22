@@ -251,7 +251,7 @@ body.con-campo .pie,body.con-campo .subpie{display:none}
 
 .campo-panel{display:none}
 @media (min-width:900px) and (hover:hover){
-  .campo{--panel:clamp(250px,20vw,420px)}
+  .campo{--panel:clamp(290px,23vw,480px)}
   .campo-panel{position:absolute;left:0;top:0;bottom:0;z-index:3;width:var(--panel);display:flex;flex-direction:column;justify-content:flex-end;
     padding:calc(var(--header-alto) + var(--extra) + 2vh) clamp(16px,1.7vw,32px) calc(var(--extra) + clamp(16px,3vh,34px));pointer-events:none;
     opacity:0;transition:opacity .4s ease}
@@ -479,7 +479,7 @@ body.con-campo header.top:not(:has(.is-menu-open)) .wp-block-navigation a:hover{
 
 /* Inicio: vista previa a la derecha (título, foto y datos), sin emblema */
 @media (min-width:900px) and (hover:hover){
-  .campo{--panel:clamp(230px,19vw,360px)}
+  .campo{--panel:clamp(270px,22vw,430px)}
   .campo .campo-panel{left:auto;right:0;padding:0 var(--margen-borde) calc(var(--extra) + 56px);justify-content:flex-end}
   .campo .campo-panel-emblema{display:none}
   .campo .campo-panel-nombre{font-size:clamp(14px,1.3vw,22px)}
@@ -541,7 +541,7 @@ body.con-campo header.top:not(:has(.is-menu-open)) .wp-block-navigation a:hover{
 .campo-filtro .campo-filtro-icono{color:var(--texto)}
 .campo-filtro .campo-filtro-punto{opacity:0}
 .campo-filtro[aria-expanded="true"] .campo-filtro-icono{color:var(--naranja)}
-.campo-filtro[aria-expanded="true"] .campo-filtro-punto{opacity:1}
+.campo-filtro[aria-expanded="true"] .campo-filtro-punto{opacity:0}
 
 /* con la ficha sobre la imagen, el nombre fijo de abajo se quita (en táctil no hay ficha y se queda) */
 @media (min-width:900px) and (hover:hover){ .campo-proyectos .campo-tile.foco .campo-tile-ley{opacity:0} }
@@ -554,7 +554,7 @@ body.con-campo header.top:not(:has(.is-menu-open)) .wp-block-navigation a:hover{
 
 /* punto naranja: abierto el cajón o mientras exista un filtro activo */
 .campo-filtro .campo-filtro-punto{color:var(--naranja);fill:var(--naranja)}
-.campo-filtro.con-filtro .campo-filtro-punto,.listado-abrir.con-filtro .campo-filtro-punto{opacity:1}
+.campo-filtro.con-filtro .campo-filtro-punto,.listado-abrir.con-filtro .campo-filtro-punto{opacity:0}   /* 21-dic: sin punto naranja en el icono (Sebastián); «Quitar filtros» ya avisa del filtro activo */
 
 /* Proyectos · Galería: al pasar el cursor, la foto se encoge y queda dentro de una tarjeta de papel (11_DIC.pdf, págs. 8–11) */
 @media (min-width:900px){
